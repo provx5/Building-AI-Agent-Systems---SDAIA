@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cyber Risk Assessment</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark">C</span><span>CYBERA</span></div>
+    <nav aria-label="Main navigation">
+      <button class="nav-item active" type="button"><span class="nav-icon">▦</span>Dashboard</button>
+      <button class="nav-item" type="button"><span class="nav-icon">◇</span>Assessments</button>
+      <button class="nav-item" type="button"><span class="nav-icon">▥</span>Assets</button>
+      <button class="nav-item" type="button"><span class="nav-icon">⌁</span>Threats</button>
+    </nav>
+    <div class="sidebar-footer">
+      <span class="status-dot"></span><span>Gateway online</span>
+    </div>
+  </aside>
+
+  <main>
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">AI SECURITY OPERATIONS</p>
+        <h1>Risk assessment</h1>
+      </div>
+      <div class="top-actions">
+        <button class="icon-button" type="button" aria-label="Notifications">●</button>
+        <div class="avatar">SA</div>
+      </div>
+    </header>
+
+    <section class="workspace">
+      <form id="assessmentForm" class="assessment-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="step">NEW ASSESSMENT</p>
+            <h2>Evaluate an AI system risk</h2>
+          </div>
+          <button class="secondary-button" id="resetButton" type="reset">Clear</button>
+        </div>
+
+        <div class="form-grid">
+          <label>Asset name
+            <input id="asset" name="asset" value="Customer Chatbot" required>
+          </label>
+          <label>Asset ID
+            <input id="assetId" name="assetId" value="AI-101" pattern="AI-[0-9]{3}" required>
+          </label>
+          <label>Threat type
+            <select id="threat" name="threat">
+              <option value="Prompt injection">Prompt injection</option>
+              <option value="Data leakage">Data leakage</option>
+              <option value="Model theft">Model theft</option>
+              <option value="Unauthorized access">Unauthorized access</option>
+              <option value="Data poisoning">Data poisoning</option>
+            </select>
+          </label>
+          <label>Impact
+            <select id="impact" name="impact">
+              <option value="1">Low</option>
+              <option value="2">Moderate</option>
+              <option value="3" selected>High</option>
+              <option value="4">Critical</option>
+            </select>
+          </label>
+          <label>Likelihood
+            <select id="likelihood" name="likelihood">
+              <option value="1">Rare</option>
+              <option value="2">Possible</option>
+              <option value="3" selected>Likely</option>
+              <option value="4">Almost certain</option>
+            </select>
+          </label>
+          <label>Mitigation required
+            <select id="mitigationRequired" name="mitigationRequired">
+              <option value="true">Yes</option>
+              <option value="false">No</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="evidence-label">Evidence or incident context
+          <textarea id="context" name="context" rows="4">User input can override the system prompt and expose restricted tools.</textarea>
+        </label>
+
+        <button class="primary-button" type="submit"><span>Assess risk</span><span>→</span></button>
+      </form>
+
+      <aside class="results-panel">
+        <div class="risk-score">
+          <p>RISK SCORE</p>
+          <div class="score-row"><strong id="scoreValue">9</strong><span id="scoreLevel">HIGH</span></div>
+          <div class="score-track"><span id="scoreBar"></span></div>
+        </div>
+
+        <div class="result-section">
+          <p class="section-label">ASSESSMENT</p>
+          <div class="result-row"><span>Asset</span><strong id="assetResult">Customer Chatbot</strong></div>
+          <div class="result-row"><span>Threat</span><strong id="threatResult">Prompt injection</strong></div>
+          <div class="result-row"><span>Status</span><strong class="status-text" id="statusResult">Mitigation required</strong></div>
+        </div>
+
+        <div class="result-section">
+          <p class="section-label">RECOMMENDED CONTROLS</p>
+          <ul id="controlsList" class="controls-list">
+            <li>Validate and sanitize inputs</li>
+            <li>Restrict model tool access</li>
+            <li>Log and monitor override attempts</li>
+          </ul>
+        </div>
+
+        <div class="confidence">
+          <span>Model confidence</span><strong id="confidenceValue">92%</strong>
+        </div>
+
+        <section class="chatbot" aria-label="AI risk assistant">
+          <p class="section-label">AI ASSESSMENT ASSISTANT</p>
+          <div id="chatMessages" class="chat-messages" aria-live="polite">
+            <div class="chat-message bot">Describe an AI security risk or ask for controls.</div>
+          </div>
+          <form id="chatForm" class="chat-form">
+            <input id="chatInput" aria-label="Chat message" placeholder="Ask about this risk..." autocomplete="off">
+            <button type="submit" aria-label="Send message">→</button>
+          </form>
+        </section>
+      </aside>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
