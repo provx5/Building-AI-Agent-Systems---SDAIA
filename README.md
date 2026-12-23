@@ -2,7 +2,7 @@
 
 **Saad Almansour · SDAIA**
 
-An interactive bilingual AI cybersecurity risk assessment demo for learning how to build agentic AI applications with practical guards, citations, evaluation, and a responsive interface.
+An interactive bilingual AI cybersecurity risk assessment workspace for engineering, security, governance, and compliance teams.
 
 ## Live demo
 

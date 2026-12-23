@@ -91,7 +91,44 @@
           <textarea id="context" name="context" rows="4">User input can override the system prompt and expose restricted tools.</textarea>
         </label>
 
+        <div class="production-grid">
+          <label><span data-i18n="systemOwner">System owner</span>
+            <input id="systemOwner" name="systemOwner" value="AI Operations Team" autocomplete="organization">
+          </label>
+          <label><span data-i18n="assessor">Assessed by</span>
+            <input id="assessor" name="assessor" placeholder="Security engineer name">
+          </label>
+          <label><span data-i18n="dueDate">Mitigation due date</span>
+            <input id="dueDate" name="dueDate" type="date">
+          </label>
+          <label><span data-i18n="dataClassification">Data classification</span>
+            <select id="dataClassification" name="dataClassification">
+              <option value="Public">Public</option>
+              <option value="Internal" selected>Internal</option>
+              <option value="Confidential">Confidential</option>
+              <option value="Restricted">Restricted</option>
+            </select>
+          </label>
+          <label><span data-i18n="deploymentEnvironment">Deployment environment</span>
+            <select id="deploymentEnvironment" name="deploymentEnvironment">
+              <option value="Development">Development</option>
+              <option value="Staging">Staging</option>
+              <option value="Production" selected>Production</option>
+              <option value="Managed service">Managed service</option>
+            </select>
+          </label>
+          <label><span data-i18n="approvalStatus">Approval status</span>
+            <select id="approvalStatus" name="approvalStatus">
+              <option value="Draft">Draft</option>
+              <option value="Under review" selected>Under review</option>
+              <option value="Accepted">Accepted</option>
+              <option value="Approved">Approved</option>
+            </select>
+          </label>
+        </div>
+
         <button class="primary-button" type="submit"><span data-i18n="assessRisk">Assess risk</span><span>→</span></button>
+      </form>
 
         <div class="assessment-actions">
           <button id="exportReportButton" class="export-button" type="button"><span data-i18n="exportReport">Export cyber risk report</span><span>⇩</span></button>
@@ -100,7 +137,7 @@
         <section class="chatbot" aria-label="AI risk assistant">
           <p class="section-label" data-i18n="aiAssistant">AI ASSESSMENT ASSISTANT</p>
           <div id="chatMessages" class="chat-messages" aria-live="polite">
-            <div class="chat-message bot">Describe an AI security risk or ask for controls.</div>
+            <div class="chat-message bot">Enter an AI security concern or ask for control guidance.</div>
           </div>
           <div id="suggestedQuestions" class="suggested-questions" aria-label="Suggested questions">
             <button type="button" data-question="What is the NCA ECC 2-2024 risk process?">ECC risk process</button>
@@ -112,7 +149,6 @@
             <button id="chatSend" type="submit" aria-label="Send message">→</button>
           </form>
         </section>
-      </form>
 
       <aside class="results-panel">
         <div class="risk-score">
