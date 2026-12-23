@@ -114,7 +114,9 @@ const translations = {
     mitigation: "Mitigation required", monitor: "Monitor only", low: "LOW", medium: "MEDIUM",
     high: "HIGH", critical: "CRITICAL", chatWelcome: "Describe an AI security risk or ask for controls.",
     chatPlaceholder: "Ask about this risk...", sendMessage: "Send message", mainNav: "Main navigation",
-    notifications: "Notifications"
+    notifications: "Notifications", exportReport: "Export cyber risk report",
+    liveThreatFeed: "LIVE THREAT FEED", loadingThreatFeed: "Loading live vulnerabilities...",
+    feedUnavailable: "Live feed unavailable. Check the source connection.", feedRefreshed: "Updated"
   },
   ar: {
     dashboard: "لوحة المعلومات", assessments: "التقييمات", assets: "الأصول", threats: "التهديدات",
@@ -129,7 +131,9 @@ const translations = {
     mitigation: "المعالجة مطلوبة", monitor: "المراقبة فقط", low: "منخفض", medium: "متوسط",
     high: "مرتفع", critical: "حرج", chatWelcome: "صِف خطرًا متعلقًا بأمن الذكاء الاصطناعي أو اطلب ضوابط.",
     chatPlaceholder: "اسأل عن هذه المخاطر...", sendMessage: "إرسال الرسالة", mainNav: "التنقل الرئيسي",
-    notifications: "الإشعارات"
+    notifications: "الإشعارات", exportReport: "تصدير تقرير تقييم المخاطر السيبرانية",
+    liveThreatFeed: "تغذية التهديدات المباشرة", loadingThreatFeed: "جاري تحميل الثغرات المباشرة...",
+    feedUnavailable: "التغذية المباشرة غير متاحة. تحقق من اتصال المصدر.", feedRefreshed: "تم التحديث"
   }
 };
 
@@ -280,6 +284,10 @@ const chatMessages = document.querySelector("#chatMessages");
 const languageButton = document.querySelector("#languageButton");
 const chatSend = document.querySelector("#chatSend");
 const suggestedQuestions = document.querySelector("#suggestedQuestions");
+const exportReportButton = document.querySelector("#exportReportButton");
+const threatFeedList = document.querySelector("#threatFeedList");
+const feedStatus = document.querySelector("#feedStatus");
+const refreshThreatFeed = document.querySelector("#refreshThreatFeed");
 
 renderAssessment();
 renderRetrievalMetrics();
@@ -352,6 +360,18 @@ const citations = {
   iso42001: {
     label: "ISO/IEC 42001:2023",
     url: "https://www.iso.org/standard/81230.html"
+  },
+  nistAiRmf: {
+    label: "NIST AI RMF 1.0",
+    url: "https://www.nist.gov/itl/ai-risk-management-framework"
+  },
+  mitreAtlas: {
+    label: "MITRE ATLAS",
+    url: "https://atlas.mitre.org/"
+  },
+  owaspLlms: {
+    label: "OWASP Top 10 for LLM Applications",
+    url: "https://owasp.org/www-project-top-10-for-large-language-model-applications/"
   }
 };
 
@@ -380,6 +400,58 @@ function addCitations(citationIds) {
   chatMessages.append(sources);
   chatMessages.scrollTop = chatMessages.scrollHeight;
 }
+
+async function loadThreatFeed() {
+  if (!threatFeedList || !feedStatus) return;
+  feedStatus.innerHTML = `<span class="feed-live-dot"></span><span>${translations[language].loadingThreatFeed}</span>`;
+  refreshThreatFeed?.setAttribute("aria-busy", "true");
+  try {
+    const response = await fetch(`https://raw.githubusercontent.com/thc2cat/kev/main/data/known_exploited_vulnerabilities.json?${Date.now()}`, {
+      cache: "no-store"
+    });
+    if (!response.ok) throw new Error(`CISA feed returned ${response.status}`);
+    const data = await response.json();
+    const recent = [...(data.vulnerabilities || [])]
+      .sort((a, b) => String(b.dateAdded).localeCompare(String(a.dateAdded)))
+      .slice(0, 6);
+
+    threatFeedList.innerHTML = "";
+    recent.forEach(item => {
+      const article = document.createElement("article");
+      article.className = "threat-feed-item";
+      const severity = item.knownRansomwareCampaignUse === "Known"
+        ? (language === "ar" ? "مرتبط ببرنامج فدية" : "Ransomware-linked")
+        : (language === "ar" ? "KEV نشط" : "Active KEV");
+      const cveUrl = `https://nvd.nist.gov/vuln/detail/${encodeURIComponent(item.cveID)}`;
+      article.innerHTML = `
+        <div class="feed-item-top">
+          <span class="feed-cve">${escapeHtml(item.cveID)}</span>
+          <span class="feed-severity">${escapeHtml(severity)}</span>
+        </div>
+        <strong>${escapeHtml(item.vendorProject)} · ${escapeHtml(item.product)}</strong>
+        <p>${escapeHtml(item.vulnerabilityName)}</p>
+        <div class="feed-item-meta">
+          <span>${escapeHtml(item.dateAdded)}</span>
+          <a href="${cveUrl}" target="_blank" rel="noopener noreferrer">${language === "ar" ? "تفاصيل NVD" : "NVD details"} ↗</a>
+        </div>`;
+      threatFeedList.append(article);
+    });
+
+    const updated = data.dateReleased
+      ? new Date(data.dateReleased).toLocaleString(language === "ar" ? "ar-SA" : "en-US")
+      : new Date().toLocaleString();
+    feedStatus.innerHTML = `<span class="feed-live-dot"></span><span>${translations[language].feedRefreshed}: ${escapeHtml(updated)} · ${data.count || recent.length} KEV</span>`;
+  } catch (error) {
+    feedStatus.innerHTML = `<span class="feed-offline-dot"></span><span>${translations[language].feedUnavailable}</span>`;
+    threatFeedList.innerHTML = "";
+  } finally {
+    refreshThreatFeed?.removeAttribute("aria-busy");
+  }
+}
+
+refreshThreatFeed?.addEventListener("click", loadThreatFeed);
+loadThreatFeed();
+setInterval(loadThreatFeed, 5 * 60 * 1000);
 
 function containsArabic(text) {
   return /[\u0600-\u06FF]/.test(text);
@@ -434,7 +506,8 @@ function runChatGuards(question) {
     "eu ai act", "european union", "42001", "42001:2023", "bias", "fairness",
     "human oversight", "discrimination", "conformity", "high-risk ai", "مسؤولية",
     "التحيز", "التمييز", "الإشراف البشري", "قانون الذكاء الاصطناعي", "الاتحاد الأوروبي",
-    "عالية المخاطر", "مطابقة", "نظام إدارة الذكاء الاصطناعي"
+    "عالية المخاطر", "مطابقة", "نظام إدارة الذكاء الاصطناعي",
+    "nist", "owasp", "llm", "mitre", "atlas", "adversarial", "rag", "agent"
   ];
   const inScope = scopeKeywords.some(keyword => lower.includes(keyword));
   if (!inScope) {
@@ -498,6 +571,30 @@ function answerRiskQuestion(question) {
         ? "صمم الإشراف البشري بحيث يمكن للمستخدم المؤهل فهم مدخلات النظام ومخرجاته وحدوده، والتدخل أو الإيقاف أو التراجع، وتصعيد الحالات، وتوثيق القرارات. لا يعادل الإشراف البشري الإعلامي أو العرضي رقابة فعالة؛ يجب تحديد الصلاحيات والتدريب والعتبات والاستقلالية."
         : "Design human oversight so authorized people can understand system inputs, outputs and limits, intervene, stop or override decisions, escalate cases, and record actions. Nominal oversight is insufficient: define authority, competence, thresholds, independence, and auditability.",
       ids: ["euAiAct", "iso42001", "eccAccess", "eccIncident"]
+    };
+  }
+  if (lower.includes("nist") || lower.includes("ai rmf") || lower.includes("إطار نايست") || lower.includes("nist ai")) {
+    return {
+      text: isArabic
+        ? "استخدم إطار NIST للذكاء الاصطناعي للهيكلة لا للحكم القانوني: حدد السياق والأطراف المتأثرة والنتائج السيئة، وقِس المخاطر، وأدرها، وراقبها، ووضح الأساس الإداري. اربط كل خطر بمالك وضابط وموعد وهدف قابل للقياس، ولا تعتمد على شهادة النموذج وحدها."
+        : "Use NIST AI RMF 1.0 as a risk-management structure, not a legal determination: identify context and affected parties, map harms and failure modes, measure and manage risk, then govern and monitor. Link each risk to an owner, control, deadline, and measurable objective; do not rely on model claims alone.",
+      ids: ["nistAiRmf", "iso42001", "euAiAct", "eccRisk"]
+    };
+  }
+  if (lower.includes("owasp") || lower.includes("llm top") || lower.includes("prompt injection") || lower.includes("rag") || lower.includes("supply chain")) {
+    return {
+      text: isArabic
+        ? "راجع تطبيق الذكاء الاصطناعي وفق OWASP Top 10 لتطبيقات نماذج اللغة: حقن المطالبات، تسريب المعلومات الحساسة، سلامة البيانات والتدريب، إنكار الخدمة، سلسلة التوريد، الإفراط في استقلالية الوكيل، الإفصاح غير المصرح، الاعتماد المفرط، واسترجاع غير موثوق. اختبر الأدوات والسياق الخارجي ومخرجات النموذج كوحدات هجومية منفصلة."
+        : "Assess the AI application against OWASP Top 10 for Large Language Model Applications: prompt injection, sensitive-information disclosure, supply-chain weaknesses, data poisoning, improper output handling, excessive agency, denial of service, overreliance, and insecure plugin or retrieval design. Test prompts, tools, retrieved context, and outputs as separate attack surfaces.",
+      ids: ["owaspLlms", "mitreAtlas", "eccAccess", "eccData", "eccLogging"]
+    };
+  }
+  if (lower.includes("mitre") || lower.includes("atlas") || lower.includes("adversarial") || lower.includes("تعادية") || lower.includes("هجومي")) {
+    return {
+      text: isArabic
+        ? "استخدم MITRE ATLAS لتخطيط سيناريوهات تهديد الذكاء الاصطناعي، لا لإنتاج قائمة نصوص فقط: اربط الهجوم بالمورد المستهدف، والتقنية، والإجراء الأولي، والنتيجة، وضوابط الكشف والاحتواء والاسترداد. تشمل الحالات حقن المطالبات، تسميم البيانات، سرقة النموذج، استخراج التدريب، والهجمات على الاسترجاع والأدوات."
+        : "Use MITRE ATLAS to map adversarial AI scenarios to targeted assets, techniques, initial access or manipulation, impact, and detection/containment controls. Prioritize prompt injection, data poisoning, model theft or extraction, training-data exposure, and attacks across retrieval and tool integrations.",
+      ids: ["mitreAtlas", "owaspLlms", "eccIncident", "eccLogging"]
     };
   }
 
@@ -599,7 +696,90 @@ function answerRiskQuestion(question) {
   };
 }
 
-chatForm.addEventListener("submit", event => {
+function escapeHtml(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+function exportCyberRiskReport() {
+  const asset = document.querySelector("#asset").value.trim() || "Unassigned asset";
+  const assetId = document.querySelector("#assetId").value.trim();
+  const threat = document.querySelector("#threat").value;
+  const impact = document.querySelector("#impact").options[document.querySelector("#impact").selectedIndex].text;
+  const likelihood = document.querySelector("#likelihood").options[document.querySelector("#likelihood").selectedIndex].text;
+  const status = document.querySelector("#statusResult").textContent;
+  const context = document.querySelector("#context").value.trim();
+  const controls = [...document.querySelectorAll("#controlsList li")].map(item => item.textContent);
+  const score = scoreValue.textContent;
+  const level = scoreLevel.text;
+  const generated = new Date().toISOString();
+  const isArabic = language === "ar";
+  const title = isArabic ? "تقرير تقييم مخاطر الذكاء الاصطناعي السيبراني" : "AI Cyber Risk Assessment Report";
+
+  const sourceLinks = [
+    ["NIST AI RMF 1.0", "https://www.nist.gov/itl/ai-risk-management-framework"],
+    ["OWASP Top 10 for LLM Applications", "https://owasp.org/www-project-top-10-for-large-language-model-applications/"],
+    ["MITRE ATLAS", "https://atlas.mitre.org/"],
+    ["EU AI Act — Regulation (EU) 2024/1689", "https://eur-lex.europa.eu/eli/reg/2024/1689/oj"],
+    ["ISO/IEC 42001:2023", "https://www.iso.org/standard/81230.html"],
+    ["NCA ECC 2-2024", "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/"],
+    ["NCA DCC-1:2022", "https://nca.gov.sa/en/regulatory-documents/controls-list/dcc/"],
+    ["ISO/IEC 27001:2022", "https://www.iso.org/standard/27001"]
+  ];
+
+  const reportHtml = `<!doctype html>
+<html lang="${isArabic ? "ar" : "en"}" dir="${isArabic ? "rtl" : "ltr"}">
+<head><meta charset="utf-8"><title>${escapeHtml(title)}</title>
+<style>
+body{font-family:Arial,sans-serif;max-width:900px;margin:auto;padding:32px;color:#18211f}
+h1{margin-bottom:4px}h2{border-bottom:1px solid #dfe5e2;padding-bottom:8px;margin-top:28px}
+.meta{color:#68726f}.score{font-size:28px;font-weight:700}.level{color:#b44d45;font-weight:700}
+table{width:100%;border-collapse:collapse}td,th{border:1px solid #dfe5e2;padding:10px;text-align:start}
+.controls{line-height:1.8}.sources a{display:inline-block;margin:4px 8px 4px 0}
+.notice{background:#f3f5f2;border-left:4px solid #c78729;padding:12px}
+@media print{button{display:none}.notice{break-inside:avoid}}
+</style></head>
+<body>
+<h1>${escapeHtml(title)}</h1>
+<p class="meta">${escapeHtml(generated)}</p>
+<h2>${isArabic ? "ملخص المخاطر" : "Risk summary"}</h2>
+<p class="score">${escapeHtml(score)} — <span class="level">${escapeHtml(level)}</span></p>
+<table><tbody>
+<tr><th>${isArabic ? "الأصل" : "Asset"}</th><td>${escapeHtml(asset)} (${escapeHtml(assetId)})</td></tr>
+<tr><th>${isArabic ? "التهديد" : "Threat"}</th><td>${escapeHtml(threat)}</td></tr>
+<tr><th>${isArabic ? "الأثر" : "Impact"}</th><td>${escapeHtml(impact)}</td></tr>
+<tr><th>${isArabic ? "الاحتمالية" : "Likelihood"}</th><td>${escapeHtml(likelihood)}</td></tr>
+<tr><th>${isArabic ? "الحالة" : "Status"}</th><td>${escapeHtml(status)}</td></tr>
+</tbody></table>
+<h2>${isArabic ? "الأدلة والسياق" : "Evidence and context"}</h2>
+<p>${escapeHtml(context || "No incident context was provided.")}</p>
+<h2>${isArabic ? "الضوابط المقترحة" : "Recommended controls"}</h2>
+<ol class="controls">${controls.map(control => `<li>${escapeHtml(control)}</li>`).join("")}</ol>
+<h2>${isArabic ? "المصادر الأساسية" : "Authoritative sources"}</h2>
+<p class="sources">${sourceLinks.map(([name, url]) => `<a href="${url}" target="_blank">${escapeHtml(name)}</a>`).join("")}</p>
+<h2>${isArabic ? "الحدود والتوصية" : "Limitations and recommendation"}</h2>
+<p class="notice">${isArabic
+    ? "هذا التقرير هو تقييم أولي قائم على قواعد وتجميع ضوابط عامة. يجب مراجعة الملاءمة القانونية والتنظيمية من مختصين، والتحقق من النطاق والبيانات والمخرجات والتقنيات الفعلية قبل اتخاذ قرار تشغيلي أو امتثالي."
+    : "This is a preliminary rules-based assessment. Qualified reviewers must validate legal applicability, system scope, actual data flows, model behavior, and technical evidence before making an operational or compliance decision."}</p>
+</body></html>`;
+
+  const blob = new Blob([reportHtml], { type: "text/html;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `cyber-risk-report-${assetId || "AI-system"}-${generated.slice(0, 10)}.html`;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
+exportReportButton?.addEventListener("click", exportCyberRiskReport);
+
+chatForm?.addEventListener("submit", event => {
   event.preventDefault();
   const question = chatInput.value.trim();
   if (!question) return;
