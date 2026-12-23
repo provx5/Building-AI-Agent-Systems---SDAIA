@@ -7,61 +7,106 @@ let language = "en";
 const controlsByThreat = {
   "Prompt injection": [
     "Validate and sanitize inputs",
-    "Restrict model tool access",
-    "Log and monitor override attempts"
+    "Normalize, strip, and structurally delimit untrusted content",
+    "Restrict model tool access and require explicit action approval",
+    "Enforce instruction hierarchy and reject conflicting system-data instructions",
+    "Log and monitor override attempts and unusual tool calls",
+    "Test with direct, indirect, multilingual, and zero-width prompt attacks",
+    "Apply outbound policy checks before displaying or executing model output"
   ],
   "Data leakage": [
     "Apply data loss prevention controls",
-    "Minimize model context exposure",
-    "Audit retrieval and output policies"
+    "Minimize model context and retrieval scope per tenant",
+    "Mask, tokenize, or encrypt sensitive data at rest and in transit",
+    "Audit retrieval, vector indexes, logs, and output policies",
+    "Block secrets and personal data in prompts and model responses",
+    "Define retention, deletion, export, and cross-border transfer controls",
+    "Test tenant isolation and run leak/redaction regression cases"
   ],
   "Model theft": [
     "Rate-limit model endpoints",
-    "Detect extraction query patterns",
-    "Protect model weights and APIs"
+    "Detect extraction, systematic paraphrase, and probing patterns",
+    "Protect model weights, API keys, prompts, and artifacts",
+    "Separate inference and training credentials",
+    "Disable unnecessary model introspection and verbose error responses",
+    "Watermark or log high-risk model outputs where legally appropriate",
+    "Review anomalous usage and revoke exposed credentials quickly"
   ],
   "Unauthorized access": [
     "Enforce least-privilege access",
     "Require MFA for privileged users",
-    "Review authentication logs"
+    "Separate developer, operator, model, and approval roles",
+    "Review authentication, session, and authorization logs",
+    "Restrict API, retrieval, vector-store, and tool permissions",
+    "Use short-lived credentials and privileged access management",
+    "Revoke access promptly and review high-risk access quarterly"
   ],
   "Data poisoning": [
     "Validate training data sources",
     "Add outlier and drift detection",
-    "Maintain a clean training checkpoint"
+    "Maintain a clean training checkpoint and signed model artifacts",
+    "Classify and verify data lineage before ingestion",
+    "Use quality gates, canary datasets, and independent evaluation",
+    "Isolate retrievers and index update pipelines",
+    "Enable rollback, quarantine, and emergency model replacement",
+    "Monitor distribution drift and known-corruption indicators"
   ],
   "AI bias and discrimination": [
     "Test datasets for demographic representativeness",
     "Run fairness, bias, and impact assessments",
-    "Define remediation and appeal procedures"
+    "Define remediation and appeal procedures",
+    "Document protected classes, proxy features, and thresholds",
+    "Measure error and outcome disparities across approved slices",
+    "Require human review for high-impact decisions",
+    "Retest after model, data, or policy changes"
   ],
   "Insufficient human oversight": [
     "Define stop, override, and escalation authority",
     "Train competent human reviewers",
-    "Monitor overrides and decision outcomes"
+    "Monitor overrides and decision outcomes",
+    "Define intervention thresholds and maximum unattended autonomy",
+    "Preserve decision explanations and audit records",
+    "Prevent operators from approving unsupported recommendations",
+    "Test fail-safe behavior and human unavailability scenarios"
   ],
   "EU AI Act non-compliance": [
     "Classify the AI system under the EU AI Act",
     "Maintain technical documentation and risk records",
-    "Implement conformity assessment and post-market monitoring"
+    "Implement conformity assessment and post-market monitoring",
+    "Document data governance, transparency, logging, and accuracy",
+    "Assess prohibited and high-risk use restrictions",
+    "Define incident reporting, model registration, and vendor evidence",
+    "Keep technical files, quality records, and authorized approvals"
   ],
   "AI management system gap": [
     "Establish AI policy and accountable roles",
     "Assess AI risks across the lifecycle",
-    "Audit controls against ISO/IEC 42001:2023"
+    "Audit controls against ISO/IEC 42001:2023",
+    "Maintain an AI asset inventory and impact assessments",
+    "Integrate suppliers, models, datasets, and third-party tools",
+    "Set measurable objectives, internal audit, and management review",
+    "Track exceptions, incidents, corrective actions, and residual risk"
   ]
 };
 
 const controlsByThreatArabic = {
   "Prompt injection": [
     "التحقق من المدخلات وتنقيتها",
-    "تقييد صلاحيات أدوات النموذج",
-    "تسجيل محاولات التجاوز ومراقبتها"
+    "تطبيع وفصل وتحديد المحتوى غير الموثوق",
+    "تقييد أدوات النموذج واشترط موافقة على الإجراء",
+    "فرض تسلسل تعليمات ورفض تعليمات المحتوى المتعارضة",
+    "تسجيل محاولات التجاوز واستدعاءات الأدوات غير المعتادة",
+    "اختبار الهجمات المباشرة وغير المباشرة متعددة اللغات والفاصلات",
+    "فحص المخرجات قبل العرض أو التنفيذ"
   ],
   "Data leakage": [
     "تطبيق ضوابط منع فقد البيانات",
-    "تقليل تعرض سياق النموذج للبيانات",
-    "تدقيق سياسات الاسترجاع والمخرجات"
+    "تقليل سياق النموذج ونطاق الاسترجاع لكل مستأجر",
+    "حجب أو إخفاء أو تشفير البيانات الحساسة",
+    "تدقيق الاسترجاع والفهارس والسجلات والمخرجات",
+    "حظر الأسرار والبيانات الشخصية في المطالبات والمخرجات",
+    "تحديد الاحتفاظ والحذف والتصدير والنقل بين الحدود",
+    "اختبار عزل المستأجرين وانحدار التنقية"
   ],
   "Model theft": [
     "تحديد معدل طلبات نقطة نهاية النموذج",
@@ -101,15 +146,15 @@ const controlsByThreatArabic = {
 };
 
 const controlReferencesByThreat = {
-  "Prompt injection": ["OWASP LLM01", "OWASP LLM07", "MITRE ATLAS AML.T0051", "ECC 2-2024 2-15", "ISO/IEC 27001:2022 A.5.15"],
-  "Data leakage": ["OWASP LLM02", "OWASP LLM06", "ECC 2-2024 2-7", "NCA DCC-1:2022", "ISO/IEC 27001:2022 A.5.33"],
-  "Model theft": ["MITRE ATLAS AML.T0009", "OWASP LLM10", "ECC 2-2024 2-2-3", "ISO/IEC 27001:2022 A.5.15"],
-  "Unauthorized access": ["ECC 2-2024 2-2-3", "ISO/IEC 27001:2022 A.5.15", "ISO/IEC 27001:2022 A.8.2"],
-  "Data poisoning": ["OWASP LLM03", "OWASP LLM05", "MITRE ATLAS AML.T0020", "ECC 2-2024 2-7", "ISO/IEC 42001:2023 8.4"],
-  "AI bias and discrimination": ["EU AI Act Art. 10", "EU AI Act Art. 15", "ISO/IEC 42001:2023 6.1", "NIST AI RMF MEASURE"],
-  "Insufficient human oversight": ["EU AI Act Art. 14", "ISO/IEC 42001:2023 9.1", "NIST AI RMF GOVERN"],
-  "EU AI Act non-compliance": ["EU AI Act Arts. 9–15", "EU AI Act Art. 16", "EU AI Act Art. 43", "ISO/IEC 42001:2023"],
-  "AI management system gap": ["ISO/IEC 42001:2023 4–10", "NIST AI RMF GOVERN", "ECC 2-2024 1-5"]
+  "Prompt injection": ["OWASP LLM01", "OWASP LLM07", "MITRE ATLAS AML.T0051", "ECC 2-2024 2-15", "ISO/IEC 27001:2022 A.5.15", "NIST AI RMF MANAGE"],
+  "Data leakage": ["OWASP LLM02", "OWASP LLM06", "ECC 2-2024 2-7", "NCA DCC-1:2022", "ISO/IEC 27001:2022 A.5.33", "EU AI Act Art. 10"],
+  "Model theft": ["MITRE ATLAS AML.T0009", "OWASP LLM10", "ECC 2-2024 2-2-3", "ISO/IEC 27001:2022 A.5.15", "ISO/IEC 27001:2022 A.8.15"],
+  "Unauthorized access": ["ECC 2-2024 2-2-3", "ISO/IEC 27001:2022 A.5.15", "ISO/IEC 27001:2022 A.8.2", "ISO/IEC 27001:2022 A.8.15"],
+  "Data poisoning": ["OWASP LLM03", "OWASP LLM05", "MITRE ATLAS AML.T0020", "ECC 2-2024 2-7", "ISO/IEC 42001:2023 8.4", "NIST AI RMF MEASURE"],
+  "AI bias and discrimination": ["EU AI Act Art. 10", "EU AI Act Art. 15", "ISO/IEC 42001:2023 6.1", "NIST AI RMF MEASURE", "ISO/IEC 42001:2023 9.1"],
+  "Insufficient human oversight": ["EU AI Act Art. 14", "ISO/IEC 42001:2023 9.1", "NIST AI RMF GOVERN", "ECC 2-2024 2-2-3"],
+  "EU AI Act non-compliance": ["EU AI Act Arts. 9–15", "EU AI Act Art. 16", "EU AI Act Art. 43", "ISO/IEC 42001:2023", "NIST AI RMF GOVERN"],
+  "AI management system gap": ["ISO/IEC 42001:2023 4–10", "NIST AI RMF GOVERN", "ECC 2-2024 1-5", "ISO/IEC 27001:2022 Clauses 4–10"]
 };
 
 const translations = {
@@ -318,6 +363,8 @@ const exportReportButton = document.querySelector("#exportReportButton");
 const threatFeedList = document.querySelector("#threatFeedList");
 const feedStatus = document.querySelector("#feedStatus");
 const refreshThreatFeed = document.querySelector("#refreshThreatFeed");
+const feedSourceSelect = document.querySelector("#feedSource");
+const feedSourceLabel = document.querySelector("#feedSourceLabel");
 
 renderAssessment();
 renderRetrievalMetrics();
@@ -436,41 +483,98 @@ async function loadThreatFeed() {
   feedStatus.innerHTML = `<span class="feed-live-dot"></span><span>${translations[language].loadingThreatFeed}</span>`;
   refreshThreatFeed?.setAttribute("aria-busy", "true");
   try {
-    const response = await fetch(`https://raw.githubusercontent.com/thc2cat/kev/main/data/known_exploited_vulnerabilities.json?${Date.now()}`, {
-      cache: "no-store"
-    });
-    if (!response.ok) throw new Error(`CISA feed returned ${response.status}`);
-    const data = await response.json();
-    const recent = [...(data.vulnerabilities || [])]
-      .sort((a, b) => String(b.dateAdded).localeCompare(String(a.dateAdded)))
-      .slice(0, 6);
+    const source = feedSourceSelect?.value || "kev";
+    const sources = {
+      kev: {
+        label: "CISA KEV · public catalog mirror",
+        url: "https://raw.githubusercontent.com/thc2cat/kev/main/data/known_exploited_vulnerabilities.json",
+        kind: "json"
+      },
+      cisa: {
+        label: "CISA Cybersecurity Advisories",
+        url: "https://api.rss2json.com/v1/api.json?rss_url=https%3A%2F%2Fwww.cisa.gov%2Fnews-events%2Fcybersecurity-advisories.xml",
+        kind: "rss"
+      },
+      thn: {
+        label: "The Hacker News",
+        url: "https://api.rss2json.com/v1/api.json?rss_url=https%3A%2F%2Ffeeds.feedburner.com%2FTheHackersNews",
+        kind: "rss"
+      }
+    };
+    const selected = sources[source];
+    if (feedSourceLabel) feedSourceLabel.textContent = selected.label;
 
+    const response = await fetch(selected.url, { cache: "no-store" });
+    if (!response.ok) throw new Error(`Feed returned ${response.status}`);
     threatFeedList.innerHTML = "";
-    recent.forEach(item => {
+
+    if (selected.kind === "json") {
+      const data = await response.json();
+      const recent = [...(data.vulnerabilities || [])]
+        .sort((a, b) => String(b.dateAdded).localeCompare(String(a.dateAdded)))
+        .slice(0, 6);
+      recent.forEach(item => {
+        const article = document.createElement("article");
+        article.className = "threat-feed-item";
+        const severity = item.knownRansomwareCampaignUse === "Known"
+          ? (language === "ar" ? "مرتبط ببرنامج فدية" : "Ransomware-linked")
+          : (language === "ar" ? "KEV نشط" : "Active KEV");
+        article.innerHTML = `
+          <div class="feed-item-top">
+            <span class="feed-cve">${escapeHtml(item.cveID)}</span>
+            <span class="feed-severity">${escapeHtml(severity)}</span>
+          </div>
+          <strong>${escapeHtml(item.vendorProject)} · ${escapeHtml(item.product)}</strong>
+          <p>${escapeHtml(item.vulnerabilityName)}</p>
+          <div class="feed-item-meta">
+            <span>${escapeHtml(item.dateAdded)}</span>
+            <a href="https://nvd.nist.gov/vuln/detail/${encodeURIComponent(item.cveID)}" target="_blank" rel="noopener noreferrer">${language === "ar" ? "تفاصيل NVD" : "NVD details"} ↗</a>
+          </div>`;
+        threatFeedList.append(article);
+      });
+      const updated = data.dateReleased
+        ? new Date(data.dateReleased).toLocaleString(language === "ar" ? "ar-SA" : "en-US")
+        : new Date().toLocaleString();
+      feedStatus.innerHTML = `<span class="feed-live-dot"></span><span>${translations[language].feedRefreshed}: ${escapeHtml(updated)} · ${data.count || recent.length} KEV</span>`;
+      return;
+    }
+
+    const contentType = response.headers.get("content-type") || "";
+    let items = [];
+    if (contentType.includes("json") || source !== "kev") {
+      const json = await response.json();
+      items = (json.items || []).slice(0, 8).map(item => ({
+        title: item.title,
+        link: item.link,
+        pubDate: item.pubDate,
+        description: item.description || item.content || ""
+      }));
+    }
+    if (!items.length) throw new Error("No RSS entries returned");
+    items.forEach(item => {
+      const title = String(item.title || "Cybersecurity update").trim();
+      const link = String(item.link || "").trim();
+      const pubDate = String(item.pubDate || "").trim();
+      const description = String(item.description || "")
+        .replace(/<[^>]+>/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
       const article = document.createElement("article");
       article.className = "threat-feed-item";
-      const severity = item.knownRansomwareCampaignUse === "Known"
-        ? (language === "ar" ? "مرتبط ببرنامج فدية" : "Ransomware-linked")
-        : (language === "ar" ? "KEV نشط" : "Active KEV");
-      const cveUrl = `https://nvd.nist.gov/vuln/detail/${encodeURIComponent(item.cveID)}`;
       article.innerHTML = `
         <div class="feed-item-top">
-          <span class="feed-cve">${escapeHtml(item.cveID)}</span>
-          <span class="feed-severity">${escapeHtml(severity)}</span>
+          <span class="feed-cve">${escapeHtml(source === "cisa" ? "CISA" : "The Hacker News")}</span>
+          <span class="feed-severity">${escapeHtml(language === "ar" ? "تحديث سيبراني" : "Security update")}</span>
         </div>
-        <strong>${escapeHtml(item.vendorProject)} · ${escapeHtml(item.product)}</strong>
-        <p>${escapeHtml(item.vulnerabilityName)}</p>
+        <strong>${escapeHtml(title)}</strong>
+        <p>${escapeHtml((description || "").slice(0, 220))}</p>
         <div class="feed-item-meta">
-          <span>${escapeHtml(item.dateAdded)}</span>
-          <a href="${cveUrl}" target="_blank" rel="noopener noreferrer">${language === "ar" ? "تفاصيل NVD" : "NVD details"} ↗</a>
+          <span>${escapeHtml(pubDate ? new Date(pubDate).toLocaleString(language === "ar" ? "ar-SA" : "en-US") : "")}</span>
+          ${link ? `<a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer">${language === "ar" ? "فتح المصدر" : "Open source"} ↗</a>` : ""}
         </div>`;
       threatFeedList.append(article);
     });
-
-    const updated = data.dateReleased
-      ? new Date(data.dateReleased).toLocaleString(language === "ar" ? "ar-SA" : "en-US")
-      : new Date().toLocaleString();
-    feedStatus.innerHTML = `<span class="feed-live-dot"></span><span>${translations[language].feedRefreshed}: ${escapeHtml(updated)} · ${data.count || recent.length} KEV</span>`;
+    feedStatus.innerHTML = `<span class="feed-live-dot"></span><span>${translations[language].feedRefreshed}: ${escapeHtml(new Date().toLocaleString())} · ${selected.label}</span>`;
   } catch (error) {
     feedStatus.innerHTML = `<span class="feed-offline-dot"></span><span>${translations[language].feedUnavailable}</span>`;
     threatFeedList.innerHTML = "";
@@ -480,6 +584,7 @@ async function loadThreatFeed() {
 }
 
 refreshThreatFeed?.addEventListener("click", loadThreatFeed);
+feedSourceSelect?.addEventListener("change", loadThreatFeed);
 loadThreatFeed();
 setInterval(loadThreatFeed, 5 * 60 * 1000);
 
