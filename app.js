@@ -541,6 +541,23 @@ function answerRiskQuestion(question) {
       }[threat] || threat
     : threat;
 
+  if (
+    lower.includes("how assess") ||
+    lower.includes("assess cyber") ||
+    lower.includes("cyber risk assessment") ||
+    lower.includes("risk methodology") ||
+    lower.includes("كيف أقيم") ||
+    lower.includes("تقييم المخاطر السيبرانية") ||
+    lower.includes("منهجية تقييم")
+  ) {
+    return {
+      text: isArabic
+        ? "لتقييم مخاطر الذكاء الاصطناعي السيبرانية: (1) حدد نطاق النظام والأصول والبيانات والمستخدمين والأدوات والموردين؛ (2) ارسم تدفقات المطالبات والسياق والاسترجاع والأفعال؛ (3) حدد سيناريوهات تهديد OWASP وMITRE ATLAS؛ (4) قيّم الأثر والاحتمالية، مثلاً درجة الأثر × الاحتمالية من 1 إلى 16؛ (5) صُنّف قابلية النظام لقانون الاتحاد الأوروبي ISO 42001؛ (6) حدد ضوابط تمنع وتسجل وتحتوي وتعالج؛ (7) وثق الأدلة والمالك والموعد والخطر المتبقي؛ (8) اختبر الخطر فعلياً وأعد التقييم بعد المعالجة."
+        : "Assess an AI cybersecurity risk using these steps: (1) scope the system, assets, data, users, tools, and suppliers; (2) map prompts, context, retrieval, model, and side-effecting tool flows; (3) identify OWASP LLM and MITRE ATLAS threat scenarios; (4) score impact and likelihood, for example impact × likelihood on a 1–16 scale; (5) apply applicable EU AI Act and ISO/IEC 42001 classifications; (6) map preventive, detective, containment, recovery, and human-oversight controls; (7) record evidence, an accountable owner, due date, and residual risk; (8) retest and re-assess after remediation.",
+      ids: ["nistAiRmf", "owaspLlms", "mitreAtlas", "eccRisk", "euAiAct", "iso42001", "isoIncident"]
+    };
+  }
+
   if (lower.includes("eu ai act") || lower.includes("european ai act") || lower.includes("قانون الذكاء الاصطناعي") || lower.includes("الاتحاد الأوروبي") || lower.includes("عالية المخاطر")) {
     return {
       text: isArabic
@@ -704,6 +721,61 @@ function escapeHtml(value) {
     .replaceAll('"', "&quot;");
 }
 
+function getThreatProfile(threat, isArabic) {
+  const profiles = {
+    "Prompt injection": {
+      en: {
+        scenario: "A user, retrieved document, or external tool result embeds instructions that conflict with system policy. The model follows the untrusted content, exposes restricted context, executes unauthorized tool calls, or returns manipulated output.",
+        assets: "System prompt, model context, retrieved data, tools and actions, secrets, chat history, and model outputs.",
+        evidence: "Repeated instruction override attempts, tool-call anomalies, hidden text or document instructions, output policy violations, and unexpected permissions.",
+        residual: "Residual risk remains where prompts are adversarial, retrieval sources are untrusted, or tools can cause irreversible actions."
+      },
+      ar: {
+        scenario: "قد يدرج مستخدم أو مستند مسترجع أو نتيجة أداة تعليمات تتعارض مع سياسات النظام. قد يتبع النموذج المحتوى غير الموثوق، أو يكشف سياقاً مقيداً، أو ينفذ أدوات دون إذن، أو ينتج مخرجات مضللة.",
+        assets: "موجه النظام، سياق النموذج، البيانات المسترجعة، الأدوات والإجراءات، الأسرار، سجلات المحادثة، ومخرجات النموذج.",
+        evidence: "محاولات متكررة لتجاوز التعليمات، سلوك غير متوقع للأدوات، نصوص مخفية في المستندات، انتهاكات مخرجات السياسة، وصلاحيات غير معتادة.",
+        residual: "يبقى خطر متبقٍ عندما تكون المطالبات عدائية، أو المصادر المسترجعة غير موثوقة، أو قد تتسبب الأدوات في إجراءات غير قابلة للتراجع."
+      }
+    },
+    "Data leakage": {
+      en: { scenario: "Sensitive data is retrieved or disclosed through prompts, outputs, logs, or training context.", assets: "PII, credentials, private documents, embeddings, logs, and retrieved context.", evidence: "Output containing restricted data, excessive retrieval, unmasked logs, or cross-tenant exposure.", residual: "Residual risk depends on retrieval policy, tenant isolation, retention, and output filtering." },
+      ar: { scenario: "قد تُكشف البيانات الحساسة عبر المطالبات أو المخرجات أو السجلات أو سياق التدريب.", assets: "البيانات الشخصية، الاعتمادات، المستندات الخاصة، التمثيلات المتجهة، السجلات، والسياق المسترجع.", evidence: "ظهور بيانات مقيدة في المخرجات، استرجاع زائد، سجلات غير مقنعة، أو تعرض بيانات بين المستأجرين.", residual: "يعتمد الخطر المتبقي على سياسة الاسترجاع، وعزل المستأجرين، والاحتفاظ، وتنقية المخرجات." }
+    },
+    "Model theft": {
+      en: { scenario: "Repeated extraction queries attempt to reconstruct model behavior, weights, or proprietary system assets.", assets: "Model endpoint, weights, prompts, routing logic, and API usage telemetry.", evidence: "High-volume query patterns, systematic paraphrasing, behavior replication attempts, or anomalous usage.", residual: "Residual extraction risk remains for exposed models and insufficient endpoint monitoring." },
+      ar: { scenario: "تسعى استعلامات متكررة لاستنتاج سلوك النموذج أو أوزانه أو الأصول النظامية المسجلة ملكية.", assets: "نقطة نهاية النموذج، الأوزان، المطالبات، منطق التوجيه، وقياسات الاستخدام.", evidence: "حجم استعلامات مرتفع، إعادة صياغة منهجية، محاولات نسخ السلوك، أو استخدام شاذ.", residual: "يبقى خطر الاستنساخ للنماذج المكشوفة وساحات المراقبة غير الكافية." }
+    },
+    "Unauthorized access": {
+      en: { scenario: "A principal gains or escalates access to AI tools, data, workflows, or administrative functions.", assets: "Accounts, credentials, privileged roles, tool policies, and action logs.", evidence: "Invalid authentication, excessive permissions, MFA bypass, or unauthorized tool invocation.", residual: "Residual risk depends on least privilege, session controls, approval workflows, and periodic access review." },
+      ar: { scenario: "يحصل طرف غير مصرح له على وصول أو صلاحيات متصاعدة لنماذج الذكاء الاصطناعي أو الأدوات أو سير العمل.", assets: "الحسابات، الاعتمادات، الأدوار المميزة، سياسات الأدوات، وسجلات الإجراءات.", evidence: "فشل مصادقة، صلاحيات زائدة، تجاوز التحقق متعدد العوامل، أو استدعاء أدوات غير مصرح به.", residual: "يعتمد الخطر المتبقي على أقل صلاحية، وضبط الجلسات، واعتماد الإجراءات، ومراجعة الوصول دورياً." }
+    },
+    "Data poisoning": {
+      en: { scenario: "Untrusted or altered data changes training, retrieval, or evaluation outcomes.", assets: "Training datasets, retrieval indexes, labels, checkpoints, and update pipelines.", evidence: "Unexpected drift, source anomalies, altered labels, degraded outputs, or index manipulation.", residual: "Residual poisoning risk remains if source lineage and model rollback controls are incomplete." },
+      ar: { scenario: "تغير البيانات غير الموثوقة أو المعدلة نتائج التدريب أو الاسترجاع أو التقييم.", assets: "بيانات التدريب، فهارس الاسترجاع، التصنيفات، النسخ النموذجية، ومسارات التحديث.", evidence: "انحراف غير متوقع، شذوذ المصدر، تصنيفات معدلة، تدهور المخرجات، أو تعديل الفهرس.", residual: "يبقى خطر التسميم إذا كانت أصول البيانات ونقاط التراجع غير مكتملة." }
+    },
+    "AI bias and discrimination": {
+      en: { scenario: "Model outcomes create measurable disparate impact or unfair treatment across affected groups.", assets: "Training data, fairness metrics, decisions, affected persons, and appeal records.", evidence: "Disparate error rates, proxy features, unequal outcomes, or complaints.", residual: "Residual bias can remain under unseen populations, drift, or changing decision contexts." },
+      ar: { scenario: "تنتج مخرجات النموذج أثراً متبايناً قابلاً للقياس أو معاملة غير عادلة لفئات متأثرة.", assets: "بيانات التدريب، مقاييس العدالة، القرارات، الأفراد المتأثرون، وسجلات التظلم.", evidence: "معدلات خطأ متباينة، ميزات وكيلية، نتائج غير متساوية، أو شكاوى.", residual: "قد يبقى تحيز متبقٍ في فئات غير مرئية أو عند الانحراف أو تغير سياق القرار." }
+    },
+    "Insufficient human oversight": {
+      en: { scenario: "A high-impact or uncertain AI decision proceeds without competent, independent, actionable human review.", assets: "Approval authority, review queue, override controls, audit trail, and escalation process.", evidence: "No reviewer, disabled escalation, ignored alerts, or undocumented overrides.", residual: "Residual risk persists where review is nominal rather than authorized and technically effective." },
+      ar: { scenario: "يمضي قرار حساس أو غير مؤكد دون مراجعة بشرية مؤهلة ومستقلة قابلة للتنفيذ.", assets: "صلاحيات الاعتماد، قائمة المراجعة، ضوابط التجاوز، سجل التدقيق، وعمليات التصعيد.", evidence: "عدم وجود مراجع، تعطيل التصعيد، تجاهل التنبيهات، أو تجاوزات غير موثقة.", residual: "يبقى الخطر عندما تكون المراجعة شكلية بدلاً من صلاحية ومؤهلية فعالة." }
+    },
+    "EU AI Act non-compliance": {
+      en: { scenario: "The AI system lacks correct classification, technical documentation, risk management, conformity evidence, or post-market monitoring.", assets: "Legal classification, technical file, quality system, data, testing, and monitoring evidence.", evidence: "Missing inventory, unknown risk category, incomplete records, or absent conformity workflow.", residual: "Compliance risk remains until applicability and controls are validated by authorized legal and technical reviewers." },
+      ar: { scenario: "يفتقد النظام لتصنيف صحيح أو وثائق تقنية أو إدارة مخاطر أو أدلة مطابقة أو مراقبة بعد التسويق.", assets: "التصنيف القانوني، الملف الفني، نظام الجودة، البيانات، الاختبارات، وأدلة المراقبة.", evidence: "جرد مفقود، فئة مخاطر غير معروفة، سجلات ناقصة، أو غياب سير المطابقة.", residual: "يبقى خطر الامتثال حتى يتحقق مراجعون قانونيون وتقنيون مخولون من الانطباق والضوابط." }
+    },
+    "AI management system gap": {
+      en: { scenario: "AI governance is not established across policy, lifecycle, roles, risk, suppliers, controls, audit, and improvement.", assets: "AIMS policy, roles, inventory, risk register, suppliers, objectives, audit evidence, and improvement actions.", evidence: "No accountable owner, fragmented controls, missing lifecycle gates, or weak audit evidence.", residual: "Residual governance risk remains until the management system is implemented and independently audited." },
+      ar: { scenario: "لا توجد حوكمة ذكية مترابطة تشمل السياسة والدورة الحياتية والأدوار والمخاطر والموردين والضوابط والتدقيق والتحسين.", assets: "سياسة نظام إدارة الذكاء الاصطناعي، الأدوار، الجرد، سجل المخاطر، الموردين، الأهداف، أدلة التدقيق، وإجراءات التحسين.", evidence: "غياب مالك مسؤول، ضوابط متفرقة، نقاط حياة مفقودة، أو أدلة تدقيق ضعيفة.", residual: "يبقى خطر الحوكمة حتى تطبيق نظام الإدارة وإجراء تدقيق مستقل له." }
+    }
+  };
+  return profiles[threat]?.[isArabic ? "ar" : "en"] || {
+    en: { scenario: "The AI system presents a cybersecurity risk requiring structured validation.", assets: "Model, data, tools, infrastructure, users, and outputs.", evidence: "Observed risk indicators, incidents, tests, or control gaps.", residual: "Residual risk requires independent validation." },
+    ar: { scenario: "يعرض نظام الذكاء الاصطناعي خطراً سيبرانيا يتطلب تحققاً منظماً.", assets: "النموذج والبيانات والأدوات والبنية التحتية والمستخدمون والمخرجات.", evidence: "مؤشرات خطر أو حوادث أو اختبارات أو فجوات ضوابط.", residual: "يتطلب الخطر المتبقي تحققاً مستقلاً." }
+  }[isArabic ? "ar" : "en"];
+}
+
 function exportCyberRiskReport() {
   const asset = document.querySelector("#asset").value.trim() || "Unassigned asset";
   const assetId = document.querySelector("#assetId").value.trim();
@@ -718,6 +790,7 @@ function exportCyberRiskReport() {
   const generated = new Date().toISOString();
   const isArabic = language === "ar";
   const title = isArabic ? "تقرير تقييم مخاطر الذكاء الاصطناعي السيبراني" : "AI Cyber Risk Assessment Report";
+  const profile = getThreatProfile(threat, isArabic);
 
   const sourceLinks = [
     ["NIST AI RMF 1.0", "https://www.nist.gov/itl/ai-risk-management-framework"],
@@ -739,12 +812,18 @@ h1{margin-bottom:4px}h2{border-bottom:1px solid #dfe5e2;padding-bottom:8px;margi
 .meta{color:#68726f}.score{font-size:28px;font-weight:700}.level{color:#b44d45;font-weight:700}
 table{width:100%;border-collapse:collapse}td,th{border:1px solid #dfe5e2;padding:10px;text-align:start}
 .controls{line-height:1.8}.sources a{display:inline-block;margin:4px 8px 4px 0}
+.callout{background:#edf5f1;border:1px solid #c9ddd4;border-radius:8px;padding:14px}
+.control-table th{background:#f3f5f2}
 .notice{background:#f3f5f2;border-left:4px solid #c78729;padding:12px}
 @media print{button{display:none}.notice{break-inside:avoid}}
 </style></head>
 <body>
 <h1>${escapeHtml(title)}</h1>
 <p class="meta">${escapeHtml(generated)}</p>
+<h2>${isArabic ? "التنبيه التنفيذي" : "Executive finding"}</h2>
+<p class="callout">${escapeHtml(isArabic
+    ? `تقدير الخطر الأولي للأصل ${asset} هو ${level} بدرجة ${score}. يجب معالجة هذا التهديد ضمن خطة عمل ذات مالك ومهلة وأدلة إغلاق.`
+    : `The preliminary risk rating for ${asset} is ${level}, with score ${score}. The threat should be treated through an owned remediation plan with deadlines and closure evidence.`)}</p>
 <h2>${isArabic ? "ملخص المخاطر" : "Risk summary"}</h2>
 <p class="score">${escapeHtml(score)} — <span class="level">${escapeHtml(level)}</span></p>
 <table><tbody>
@@ -755,15 +834,36 @@ table{width:100%;border-collapse:collapse}td,th{border:1px solid #dfe5e2;padding
 <tr><th>${isArabic ? "الحالة" : "Status"}</th><td>${escapeHtml(status)}</td></tr>
 </tbody></table>
 <h2>${isArabic ? "الأدلة والسياق" : "Evidence and context"}</h2>
-<p>${escapeHtml(context || "No incident context was provided.")}</p>
+<p class="callout">${escapeHtml(context || (isArabic ? "لم يتم تقديم سياق للحادث." : "No incident context was provided."))}</p>
+<h2>${isArabic ? "سيناريو الخطر" : "Threat scenario"}</h2>
+<p>${escapeHtml(profile.scenario)}</p>
+<h2>${isArabic ? "الأصول المتأثرة" : "Affected assets"}</h2>
+<p>${escapeHtml(profile.assets)}</p>
+<h2>${isArabic ? "دليل التحقق المطلوب" : "Evidence needed for validation"}</h2>
+<p>${escapeHtml(profile.evidence)}</p>
 <h2>${isArabic ? "الضوابط المقترحة" : "Recommended controls"}</h2>
-<ol class="controls">${controls.map(control => `<li>${escapeHtml(control)}</li>`).join("")}</ol>
+<table class="control-table"><thead><tr>
+<th>${isArabic ? "الأولوية" : "Priority"}</th>
+<th>${isArabic ? "الضابط" : "Control"}</th>
+<th>${isArabic ? "المالك المقترح" : "Suggested owner"}</th>
+<th>${isArabic ? "دليل الإغلاق" : "Closure evidence"}</th>
+</tr></thead><tbody>${controls.map((control, index) => `
+<tr><td>${index === 0 ? (isArabic ? "عالية" : "High") : (isArabic ? "متوسطة" : "Medium")}</td>
+<td>${escapeHtml(control)}</td>
+<td>${isArabic ? "فريق أمن الذكاء الاصطناعي أو الأمن السيبراني" : "AI Security or Cybersecurity team"}</td>
+<td>${isArabic ? "سياسة معتمدة، اختبار، سجل تنفيذ، ومراجع مستقل" : "Approved policy, test result, implementation log, and independent review"}</td></tr>`).join("")}</tbody></table>
+<h2>${isArabic ? "الخطر المتبقي" : "Residual risk"}</h2>
+<p class="notice">${escapeHtml(profile.residual)}</p>
 <h2>${isArabic ? "المصادر الأساسية" : "Authoritative sources"}</h2>
 <p class="sources">${sourceLinks.map(([name, url]) => `<a href="${url}" target="_blank">${escapeHtml(name)}</a>`).join("")}</p>
 <h2>${isArabic ? "الحدود والتوصية" : "Limitations and recommendation"}</h2>
 <p class="notice">${isArabic
     ? "هذا التقرير هو تقييم أولي قائم على قواعد وتجميع ضوابط عامة. يجب مراجعة الملاءمة القانونية والتنظيمية من مختصين، والتحقق من النطاق والبيانات والمخرجات والتقنيات الفعلية قبل اتخاذ قرار تشغيلي أو امتثالي."
     : "This is a preliminary rules-based assessment. Qualified reviewers must validate legal applicability, system scope, actual data flows, model behavior, and technical evidence before making an operational or compliance decision."}</p>
+<h2>${isArabic ? "منهجية التقييم" : "Assessment methodology"}</h2>
+<p>${isArabic
+    ? "درجة المخاطر = الأثر × الاحتمالية، في نطاق 1–16. تظل المخرجات قابلة للتطبيق فقط بعد التحقق التقني وضبط مصادر الأدلة والمستويات القانونية ذات الصلة."
+    : "Risk score = impact × likelihood, on a 1–16 scale. Findings remain preliminary until technical testing validates the evidence and relevant legal or regulatory requirements are confirmed."}</p>
 </body></html>`;
 
   const blob = new Blob([reportHtml], { type: "text/html;charset=utf-8" });
