@@ -176,7 +176,16 @@ const translations = {
     dataClassification: "Data classification", deploymentEnvironment: "Deployment environment",
     approvalStatus: "Approval status",
     liveThreatFeed: "LIVE THREAT FEED", loadingThreatFeed: "Loading live vulnerabilities...",
-    feedUnavailable: "Live feed unavailable. Check the source connection.", feedRefreshed: "Updated"
+    feedUnavailable: "Live feed unavailable. Check the source connection.", feedRefreshed: "Updated",
+    save: "Save", load: "Load", scopeStep: "Scope", evidenceStep: "Evidence", controlsStep: "Controls", reviewStep: "Review",
+    systemProfile: "AI SYSTEM PROFILE", systemProfileTitle: "Define the system boundary", requiredNote: "Core fields",
+    modelFamily: "Model / provider", systemType: "System type", internetExposure: "Internet exposure", toolAutonomy: "Tool autonomy",
+    evidenceChecklist: "EVIDENCE CHECKLIST", evidenceChecklistTitle: "Document what has been verified",
+    evArchitecture: "Architecture / data-flow review", evConfig: "Security configuration review",
+    evPrompt: "Prompt / adversarial testing", evAccess: "Access / privilege review",
+    evLogging: "Logging / monitoring review", evRecovery: "Incident / recovery test",
+    testPlan: "CONTROL TEST PLAN", testPlanTitle: "Convert findings into validation tasks",
+    generatePlan: "Generate plan", testPlanEmpty: "Generate a threat-specific test plan after selecting an assessment threat.", copyPlan: "Copy plan"
   },
   ar: {
     dashboard: "لوحة المعلومات", assessments: "التقييمات", assets: "الأصول", threats: "التهديدات",
@@ -196,7 +205,16 @@ const translations = {
     dataClassification: "تصنيف البيانات", deploymentEnvironment: "بيئة التشغيل",
     approvalStatus: "حالة الاعتماد",
     liveThreatFeed: "تغذية التهديدات المباشرة", loadingThreatFeed: "جاري تحميل الثغرات المباشرة...",
-    feedUnavailable: "التغذية المباشرة غير متاحة. تحقق من اتصال المصدر.", feedRefreshed: "تم التحديث"
+    feedUnavailable: "التغذية المباشرة غير متاحة. تحقق من اتصال المصدر.", feedRefreshed: "تم التحديث",
+    save: "حفظ", load: "تحميل", scopeStep: "النطاق", evidenceStep: "الأدلة", controlsStep: "الضوابط", reviewStep: "المراجعة",
+    systemProfile: "ملف نظام الذكاء الاصطناعي", systemProfileTitle: "حدّد حدود النظام", requiredNote: "حقول أساسية",
+    modelFamily: "النموذج / المزود", systemType: "نوع النظام", internetExposure: "التعرض للإنترنت", toolAutonomy: "استقلالية الأدوات",
+    evidenceChecklist: "قائمة الأدلة", evidenceChecklistTitle: "وثّق ما تم التحقق منه",
+    evArchitecture: "مراجعة المعمارية وتدفق البيانات", evConfig: "مراجعة إعدادات الأمن",
+    evPrompt: "اختبار المطالبات والهجمات", evAccess: "مراجعة الوصول والصلاحيات",
+    evLogging: "مراجعة السجلات والمراقبة", evRecovery: "اختبار الحوادث والاستعادة",
+    testPlan: "خطة اختبار الضوابط", testPlanTitle: "حوّل النتائج إلى مهام تحقق",
+    generatePlan: "إنشاء الخطة", testPlanEmpty: "أنشئ خطة اختبار مرتبطة بالتهديد بعد اختيار نوع التهديد.", copyPlan: "نسخ الخطة"
   }
 };
 
@@ -264,6 +282,102 @@ function renderRetrievalMetrics() {
   document.querySelector("#hitAt3").textContent = metrics.hitAt3.toFixed(2);
   document.querySelector("#hitAt5").textContent = metrics.hitAt5.toFixed(2);
   document.querySelector("#mrrValue").textContent = metrics.mrr.toFixed(2);
+}
+
+function updateEvidenceProgress() {
+  const checks = [...document.querySelectorAll(".evidence-check")];
+  const completed = checks.filter(check => check.checked).length;
+  document.querySelector("#evidenceCount").textContent = completed;
+  document.querySelector("#evidenceTotal").textContent = checks.length;
+  document.querySelectorAll(".progress-step").forEach(step => {
+    step.classList.toggle("active", Number(step.dataset.step) === (completed >= 4 ? 3 : completed >= 1 ? 2 : 1));
+  });
+}
+
+function collectAssessmentState() {
+  const fields = [
+    "asset", "assetId", "threat", "impact", "likelihood", "mitigationRequired",
+    "context", "systemOwner", "assessor", "dueDate", "dataClassification",
+    "deploymentEnvironment", "approvalStatus", "modelFamily", "systemType",
+    "internetExposure", "toolAutonomy"
+  ];
+  const state = {};
+  fields.forEach(id => {
+    const element = document.querySelector(`#${id}`);
+    if (element) state[id] = element.value;
+  });
+  state.evidence = [...document.querySelectorAll(".evidence-check")]
+    .filter(check => check.checked)
+    .map(check => check.value);
+  return state;
+}
+
+function applyAssessmentState(state) {
+  Object.entries(state).forEach(([id, value]) => {
+    if (id === "evidence") return;
+    const element = document.querySelector(`#${id}`);
+    if (element) element.value = value;
+  });
+  const evidenceValues = new Set(state.evidence || []);
+  document.querySelectorAll(".evidence-check").forEach(check => {
+    check.checked = evidenceValues.has(check.value);
+  });
+  updateEvidenceProgress();
+  renderAssessment();
+  generateTestPlan();
+}
+
+function generateTestPlan() {
+  const threat = document.querySelector("#threat").value;
+  const controls = language === "ar" ? controlsByThreatArabic[threat] : controlsByThreat[threat];
+  const references = controlReferencesByThreat[threat] || [];
+  const testPlanList = document.querySelector("#testPlanList");
+  if (!testPlanList) return;
+  testPlanList.innerHTML = (controls || []).map((control, index) => `
+    <div class="test-plan-item">
+      <label>
+        <input type="checkbox" class="test-plan-check">
+        <span>
+          <strong>${escapeHtml(control)}</strong>
+          <small>${escapeHtml(references[index] || references[0] || "Internal control")}</small>
+        </span>
+      </label>
+      <select class="test-result" aria-label="Test result">
+        <option value="">${language === "ar" ? "النتيجة" : "Result"}</option>
+        <option value="Pass">${language === "ar" ? "ناجح" : "Pass"}</option>
+        <option value="Partial">${language === "ar" ? "جزئي" : "Partial"}</option>
+        <option value="Fail">${language === "ar" ? "فشل" : "Fail"}</option>
+        <option value="Not tested">${language === "ar" ? "غير مختبر" : "Not tested"}</option>
+      </select>
+    </div>
+  `).join("");
+}
+
+function collectTestPlan() {
+  return [...document.querySelectorAll(".test-plan-item")].map(item => ({
+    control: item.querySelector("strong")?.textContent || "",
+    reference: item.querySelector("small")?.textContent || "",
+    completed: item.querySelector(".test-plan-check")?.checked || false,
+    result: item.querySelector(".test-result")?.value || ""
+  }));
+}
+
+function copyTestPlan() {
+  const tests = collectTestPlan();
+  if (!tests.length) {
+    generateTestPlan();
+  }
+  const text = collectTestPlan().map((test, index) =>
+    `${index + 1}. [${test.completed ? "x" : " "}] ${test.control} | ${test.reference} | ${test.result || "Not recorded"}`
+  ).join("\n");
+  const title = language === "ar" ? "خطة اختبار الضوابط" : "Control Test Plan";
+  navigator.clipboard?.writeText(`${title}\n${text}`).catch(() => {});
+  const button = document.querySelector("#copyTestPlanButton");
+  if (button) {
+    const original = button.textContent;
+    button.textContent = language === "ar" ? "تم النسخ" : "Copied";
+    setTimeout(() => { button.textContent = original; }, 1400);
+  }
 }
 
 function renderAssessment() {
@@ -341,6 +455,30 @@ form.addEventListener("submit", event => {
   renderAssessment();
 });
 
+document.querySelectorAll(".evidence-check").forEach(check => {
+  check.addEventListener("change", updateEvidenceProgress);
+});
+
+document.querySelector("#generateTestPlanButton")?.addEventListener("click", generateTestPlan);
+document.querySelector("#copyTestPlanButton")?.addEventListener("click", copyTestPlan);
+
+document.querySelector("#saveAssessmentButton")?.addEventListener("click", () => {
+  localStorage.setItem("ai-cyber-risk-assessment", JSON.stringify(collectAssessmentState()));
+  const button = document.querySelector("#saveAssessmentButton");
+  const original = button.textContent;
+  button.textContent = language === "ar" ? "تم الحفظ" : "Saved";
+  setTimeout(() => { button.textContent = original; }, 1400);
+});
+
+document.querySelector("#loadAssessmentButton")?.addEventListener("click", () => {
+  const saved = localStorage.getItem("ai-cyber-risk-assessment");
+  if (!saved) {
+    window.alert(language === "ar" ? "لا يوجد تقييم محفوظ." : "No saved assessment was found.");
+    return;
+  }
+  applyAssessmentState(JSON.parse(saved));
+});
+
 form.addEventListener("reset", () => {
   setTimeout(() => {
     document.querySelector("#asset").value = language === "ar" ? "روبوت محادثة العملاء" : "Customer Chatbot";
@@ -350,6 +488,8 @@ form.addEventListener("reset", () => {
       : "User input can override the system prompt and expose restricted tools.";
     renderAssessment();
     renderRetrievalMetrics();
+    updateEvidenceProgress();
+    generateTestPlan();
   }, 0);
 });
 
@@ -712,6 +852,20 @@ function answerRiskQuestion(question) {
       ids: ["iso42001", "euAiAct", "eccRisk", "eccData"]
     };
   }
+  if (
+    lower.includes("agent") ||
+    lower.includes("tools") ||
+    lower.includes("tool call") ||
+    lower.includes("وكيل") ||
+    lower.includes("أدوات")
+  ) {
+    return {
+      text: isArabic
+        ? "قيّم الوكيل حسب تدفقه الكامل لا حسب النموذج فقط: وثق قائمة الأدوات، والأذونات، والنتائج الجانبية، ونطاق البيانات، وواجهات الموردين. اختبر حقن المطالبات من الوثائق والويب والرسائل؛ اشترط موافقات للإجراءات الحساسة؛ طبّق أقل صلاحية، وتأمين الأسرار، وحدود المدة والموارد، وسجل كل قرار واستدعاء أداة، واستخدم إيقافاً وهبوطاً آمنين. صنّف الخطر قبل منح أداة كتابة أو دفع أو حذف أو نشر صلاحيات تنفيذ."
+        : "Assess an AI agent end-to-end, not only the model: inventory every tool, permission, side effect, data source, vendor dependency, and recovery path. Test prompt and indirect-injection attacks through documents, web data, memory, and tool results; require approvals for sensitive actions; enforce least privilege, secret isolation, timeouts and budgets, immutable tool-call logging, and safe stop/fallback behavior. Classify write, payment, deletion, publication, and administrative tools as higher-risk actions.",
+      ids: ["owaspLlms", "mitreAtlas", "eccAccess", "eccWebApp", "eccLogging", "iso42001"]
+    };
+  }
   if (lower.includes("bias") || lower.includes("fairness") || lower.includes("discrimination") || lower.includes("التحيز") || lower.includes("التمييز")) {
     return {
       text: isArabic
@@ -939,6 +1093,7 @@ function exportCyberRiskReport() {
   const title = isArabic ? "تقرير تقييم مخاطر الذكاء الاصطناعي السيبراني" : "AI Cyber Risk Assessment Report";
   const profile = getThreatProfile(threat, isArabic);
   const documentId = `CRA-${assetId || "AI"}-${generated.slice(0, 10).replaceAll("-", "")}-${String(score).padStart(2, "0")}`;
+  const testPlan = collectTestPlan();
 
   const sourceLinks = [
     ["NIST AI RMF 1.0", "https://www.nist.gov/itl/ai-risk-management-framework"],
@@ -1009,6 +1164,17 @@ table{width:100%;border-collapse:collapse}td,th{border:1px solid #dfe5e2;padding
 <td>${isArabic ? "سياسة معتمدة، اختبار، سجل تنفيذ، ومراجع مستقل" : "Approved policy, test result, implementation log, and independent review"}</td></tr>`).join("")}</tbody></table>
 <h2>${isArabic ? "الخطر المتبقي" : "Residual risk"}</h2>
 <p class="notice">${escapeHtml(profile.residual)}</p>
+<h2>${isArabic ? "نتائج خطة الاختبار" : "Control test execution"}</h2>
+${testPlan.length ? `<table class="control-table"><thead><tr>
+<th>${isArabic ? "الضابط" : "Control"}</th>
+<th>${isArabic ? "المراجعة" : "Reference"}</th>
+<th>${isArabic ? "الحالة" : "Status"}</th>
+<th>${isArabic ? "النتيجة" : "Result"}</th>
+</tr></thead><tbody>${testPlan.map(test => `
+<tr><td>${escapeHtml(test.control)}</td><td>${escapeHtml(test.reference)}</td>
+<td>${test.completed ? (isArabic ? "تم الفحص" : "Checked") : (isArabic ? "غير مكتمل" : "Incomplete")}</td>
+<td>${escapeHtml(test.result || (isArabic ? "غير مسجل" : "Not recorded"))}</td></tr>`).join("")}</tbody></table>`
+  : `<p>${isArabic ? "لم يتم إنشاء خطة اختبار." : "No control test plan was generated."}</p>`}
 <h2>${isArabic ? "المصادر الأساسية" : "Authoritative sources"}</h2>
 <p class="sources">${sourceLinks.map(([name, url]) => `<a href="${url}" target="_blank">${escapeHtml(name)}</a>`).join("")}</p>
 <h2>${isArabic ? "الحدود والتوصية" : "Limitations and recommendation"}</h2>
