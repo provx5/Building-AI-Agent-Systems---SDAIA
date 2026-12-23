@@ -548,6 +548,9 @@ function answerRiskQuestion(question) {
     lower.includes("risk methodology") ||
     lower.includes("كيف أقيم") ||
     lower.includes("تقييم المخاطر السيبرانية") ||
+    lower.includes("تقييم مخاطر الذكاء الاصطناعي") ||
+    lower.includes("كيف يتم تقييم مخاطر") ||
+    lower.includes("كيف نقيم مخاطر") ||
     lower.includes("منهجية تقييم")
   ) {
     return {
