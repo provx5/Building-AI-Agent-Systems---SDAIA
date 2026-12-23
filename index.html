@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Cyber Risk Assessment</title>
-  <link rel="stylesheet" href="styles.css?v=20261223-MAXCHAT">
+  <link rel="stylesheet" href="styles.css?v=20261223-FEED-REPORT">
 </head>
 <body>
   <aside class="sidebar">
@@ -57,6 +57,10 @@
               <option value="Model theft">Model theft</option>
               <option value="Unauthorized access">Unauthorized access</option>
               <option value="Data poisoning">Data poisoning</option>
+              <option value="AI bias and discrimination">AI bias and discrimination</option>
+              <option value="Insufficient human oversight">Insufficient human oversight</option>
+              <option value="EU AI Act non-compliance">EU AI Act non-compliance</option>
+              <option value="AI management system gap">AI management system gap</option>
             </select>
           </label>
           <label><span data-i18n="impact">Impact</span>
@@ -88,6 +92,26 @@
         </label>
 
         <button class="primary-button" type="submit"><span data-i18n="assessRisk">Assess risk</span><span>→</span></button>
+
+        <div class="assessment-actions">
+          <button id="exportReportButton" class="export-button" type="button"><span data-i18n="exportReport">Export cyber risk report</span><span>⇩</span></button>
+        </div>
+
+        <section class="chatbot" aria-label="AI risk assistant">
+          <p class="section-label" data-i18n="aiAssistant">AI ASSESSMENT ASSISTANT</p>
+          <div id="chatMessages" class="chat-messages" aria-live="polite">
+            <div class="chat-message bot">Describe an AI security risk or ask for controls.</div>
+          </div>
+          <div id="suggestedQuestions" class="suggested-questions" aria-label="Suggested questions">
+            <button type="button" data-question="What is the NCA ECC 2-2024 risk process?">ECC risk process</button>
+            <button type="button" data-question="How should AI ethics be governed?">AI ethics</button>
+            <button type="button" data-question="How do I respond to a cyber incident?">Incident response</button>
+          </div>
+          <form id="chatForm" class="chat-form">
+            <input id="chatInput" aria-label="Chat message" placeholder="Ask about this risk..." autocomplete="off">
+            <button id="chatSend" type="submit" aria-label="Send message">→</button>
+          </form>
+        </section>
       </form>
 
       <aside class="results-panel">
@@ -117,6 +141,21 @@
           <span data-i18n="modelConfidence">Model confidence</span><strong id="confidenceValue">92%</strong>
         </div>
 
+        <section class="threat-feed" aria-label="Live threat intelligence">
+          <div class="feed-heading">
+            <div>
+              <p class="section-label" data-i18n="liveThreatFeed">LIVE THREAT FEED</p>
+              <p class="feed-source">CISA KEV · public catalog mirror</p>
+            </div>
+            <button id="refreshThreatFeed" class="feed-refresh" type="button" aria-label="Refresh threat feed">↻</button>
+          </div>
+          <div class="feed-status" id="feedStatus">
+            <span class="feed-live-dot"></span>
+            <span data-i18n="loadingThreatFeed">Loading live vulnerabilities...</span>
+          </div>
+          <div id="threatFeedList" class="threat-feed-list" aria-live="polite"></div>
+        </section>
+
         <section class="retrieval-evaluation" aria-label="Retrieval evaluation">
           <p class="section-label" data-i18n="retrievalEvaluation">RETRIEVAL EVALUATION</p>
           <div class="metric-grid">
@@ -128,25 +167,10 @@
           <p class="evaluation-note" data-i18n="evaluationNote">Keyword retrieval · 5 bilingual questions</p>
         </section>
 
-        <section class="chatbot" aria-label="AI risk assistant">
-          <p class="section-label" data-i18n="aiAssistant">AI ASSESSMENT ASSISTANT</p>
-          <div id="chatMessages" class="chat-messages" aria-live="polite">
-            <div class="chat-message bot">Describe an AI security risk or ask for controls.</div>
-          </div>
-          <div id="suggestedQuestions" class="suggested-questions" aria-label="Suggested questions">
-            <button type="button" data-question="What is the NCA ECC 2-2024 risk process?">ECC risk process</button>
-            <button type="button" data-question="How should AI ethics be governed?">AI ethics</button>
-            <button type="button" data-question="How do I respond to a cyber incident?">Incident response</button>
-          </div>
-          <form id="chatForm" class="chat-form">
-            <input id="chatInput" aria-label="Chat message" placeholder="Ask about this risk..." autocomplete="off">
-            <button id="chatSend" type="submit" aria-label="Send message">→</button>
-          </form>
-        </section>
       </aside>
     </section>
   </main>
 
-  <script src="app.js?v=20261223-MAXCHAT"></script>
+  <script src="app.js?v=20261223-FEED-REPORT"></script>
 </body>
 </html>
