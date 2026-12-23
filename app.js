@@ -2,6 +2,7 @@ const form = document.querySelector("#assessmentForm");
 const scoreValue = document.querySelector("#scoreValue");
 const scoreLevel = document.querySelector("#scoreLevel");
 const scoreBar = document.querySelector("#scoreBar");
+let language = "en";
 
 const controlsByThreat = {
   "Prompt injection": [
@@ -31,8 +32,136 @@ const controlsByThreat = {
   ]
 };
 
+const controlsByThreatArabic = {
+  "Prompt injection": [
+    "التحقق من المدخلات وتنقيتها",
+    "تقييد صلاحيات أدوات النموذج",
+    "تسجيل محاولات التجاوز ومراقبتها"
+  ],
+  "Data leakage": [
+    "تطبيق ضوابط منع فقد البيانات",
+    "تقليل تعرض سياق النموذج للبيانات",
+    "تدقيق سياسات الاسترجاع والمخرجات"
+  ],
+  "Model theft": [
+    "تحديد معدل طلبات نقطة نهاية النموذج",
+    "رصد أنماط الاستعلام الاستكشافية",
+    "حماية أوزان النموذج وواجهات البرمجة"
+  ],
+  "Unauthorized access": [
+    "فرض الوصول بأقل صلاحيات ممكنة",
+    "اشتراط التحقق متعدد العوامل للحسابات المميزة",
+    "مراجعة سجلات المصادقة"
+  ],
+  "Data poisoning": [
+    "التحقق من مصادر بيانات التدريب",
+    "إضافة كشف للقيم الشاذة والانحراف",
+    "الحفاظ على نسخة تدريب نظيفة"
+  ]
+};
+
+const translations = {
+  en: {
+    dashboard: "Dashboard", assessments: "Assessments", assets: "Assets", threats: "Threats",
+    gatewayOnline: "Gateway online", eyebrow: "AI SECURITY OPERATIONS", riskAssessment: "Risk assessment",
+    newAssessment: "NEW ASSESSMENT", evaluateRisk: "Evaluate an AI system risk", clear: "Clear",
+    assetName: "Asset name", assetId: "Asset ID", threatType: "Threat type", impact: "Impact",
+    likelihood: "Likelihood", mitigationRequired: "Mitigation required", evidenceContext: "Evidence or incident context",
+    assessRisk: "Assess risk", riskScore: "RISK SCORE", assessment: "ASSESSMENT", asset: "Asset",
+    threat: "Threat", status: "Status", recommendedControls: "RECOMMENDED CONTROLS",
+    modelConfidence: "Model confidence", aiAssistant: "AI ASSESSMENT ASSISTANT",
+    retrievalEvaluation: "RETRIEVAL EVALUATION", evaluationNote: "Keyword retrieval · 5 bilingual questions",
+    mitigation: "Mitigation required", monitor: "Monitor only", low: "LOW", medium: "MEDIUM",
+    high: "HIGH", critical: "CRITICAL", chatWelcome: "Describe an AI security risk or ask for controls.",
+    chatPlaceholder: "Ask about this risk...", sendMessage: "Send message", mainNav: "Main navigation",
+    notifications: "Notifications"
+  },
+  ar: {
+    dashboard: "لوحة المعلومات", assessments: "التقييمات", assets: "الأصول", threats: "التهديدات",
+    gatewayOnline: "البوابة متصلة", eyebrow: "عمليات أمن الذكاء الاصطناعي", riskAssessment: "تقييم المخاطر",
+    newAssessment: "تقييم جديد", evaluateRisk: "تقييم مخاطر نظام ذكاء اصطناعي", clear: "مسح",
+    assetName: "اسم الأصل", assetId: "معرّف الأصل", threatType: "نوع التهديد", impact: "الأثر",
+    likelihood: "الاحتمالية", mitigationRequired: "المعالجة المطلوبة", evidenceContext: "السياق الدليل أو الواقعة",
+    assessRisk: "تقييم المخاطر", riskScore: "درجة المخاطر", assessment: "التقييم", asset: "الأصل",
+    threat: "التهديد", status: "الحالة", recommendedControls: "الضوابط المقترحة",
+    modelConfidence: "ثقة النموذج", aiAssistant: "مساعد تقييم المخاطر بالذكاء الاصطناعي",
+    retrievalEvaluation: "تقييم الاسترجاع", evaluationNote: "استرجاع بالكلمات المفتاحية · 5 أسئلة ثنائية اللغة",
+    mitigation: "المعالجة مطلوبة", monitor: "المراقبة فقط", low: "منخفض", medium: "متوسط",
+    high: "مرتفع", critical: "حرج", chatWelcome: "صِف خطرًا متعلقًا بأمن الذكاء الاصطناعي أو اطلب ضوابط.",
+    chatPlaceholder: "اسأل عن هذه المخاطر...", sendMessage: "إرسال الرسالة", mainNav: "التنقل الرئيسي",
+    notifications: "الإشعارات"
+  }
+};
+
+const retrievalChunks = [
+  { ref: "P03.1", lang: "en", text: "Prompt Injection. Validate user input and prevent instructions from overriding system policy." },
+  { ref: "P03.2", lang: "en", text: "Data Leakage. Restrict sensitive context and audit model outputs before release." },
+  { ref: "P03.3", lang: "en", text: "Mitigation Review. High-risk findings require mitigation approval within 14 days." },
+  { ref: "P03.4", lang: "ar", text: "حقن الأوامر. تحقق من إدخال المستخدم ومنع تعليمات التنفيذ من تجاوز سياسات النظام." },
+  { ref: "P03.5", lang: "ar", text: "تسريب البيانات. قيّد السياق الحساس راقب مخرجات النموذج قبل النشر." }
+];
+
+const retrievalQuestions = [
+  { question: "How should prompt injection be prevented?", source: "P03.1" },
+  { question: "How do we stop sensitive data from leaking?", source: "P03.2" },
+  { question: "How quickly should high-risk mitigations be reviewed?", source: "P03.3" },
+  { question: "كيف أمنع حقن الأوامر؟", source: "P03.4" },
+  { question: "كيف نحمي البيانات الحساسة من التسريب؟", source: "P03.5" }
+];
+
+function retrievalTokens(text) {
+  return [...new Set(text.toLowerCase().match(/[\w\u0600-\u06FF]+/g) || [])]
+    .filter(token => token.length > 1);
+}
+
+function keywordRetrieval(question, k) {
+  const queryTokens = retrievalTokens(question);
+  return retrievalChunks
+    .map(chunk => {
+      const counts = {};
+      retrievalTokens(chunk.text).forEach(token => {
+        counts[token] = (counts[token] || 0) + 1;
+      });
+      const score = queryTokens.reduce((total, token) =>
+        total + (counts[token] ? 1 + counts[token] : 0), 0);
+      return { score, chunk };
+    })
+    .sort((a, b) => b.score - a.score)
+    .slice(0, k);
+}
+
+function evaluateRetrieval() {
+  const metrics = { hitAt1: 0, hitAt3: 0, hitAt5: 0, mrr: 0 };
+  retrievalQuestions.forEach(question => {
+    const ranked = keywordRetrieval(question.question, 5).map(item => item.chunk.ref);
+    const rank = ranked.indexOf(question.source);
+    if (rank >= 0 && rank < 1) metrics.hitAt1 += 1;
+    if (rank >= 0 && rank < 3) metrics.hitAt3 += 1;
+    if (rank >= 0) {
+      metrics.hitAt5 += 1;
+      metrics.mrr += 1 / (rank + 1);
+    }
+  });
+  const count = retrievalQuestions.length;
+  return {
+    hitAt1: metrics.hitAt1 / count,
+    hitAt3: metrics.hitAt3 / count,
+    hitAt5: metrics.hitAt5 / count,
+    mrr: metrics.mrr / count
+  };
+}
+
+function renderRetrievalMetrics() {
+  const metrics = evaluateRetrieval();
+  document.querySelector("#hitAt1").textContent = metrics.hitAt1.toFixed(2);
+  document.querySelector("#hitAt3").textContent = metrics.hitAt3.toFixed(2);
+  document.querySelector("#hitAt5").textContent = metrics.hitAt5.toFixed(2);
+  document.querySelector("#mrrValue").textContent = metrics.mrr.toFixed(2);
+}
+
 function renderAssessment() {
-  const asset = document.querySelector("#asset").value.trim() || "Unassigned asset";
+  const asset = document.querySelector("#asset").value.trim()
+    || (language === "ar" ? "أصل غير محدد" : "Unassigned asset");
   const threat = document.querySelector("#threat").value;
   const impact = Number(document.querySelector("#impact").value);
   const likelihood = Number(document.querySelector("#likelihood").value);
@@ -54,18 +183,29 @@ function renderAssessment() {
   }
 
   scoreValue.textContent = score;
-  scoreLevel.textContent = level;
+  scoreLevel.textContent = language === "ar"
+    ? { LOW: "منخفض", MEDIUM: "متوسط", HIGH: "مرتفع", CRITICAL: "حرج" }[level]
+    : level;
   scoreLevel.style.color = color;
   scoreBar.style.width = `${Math.min(score / 16 * 100, 100)}%`;
   scoreBar.style.background = color;
 
   document.querySelector("#assetResult").textContent = asset;
-  document.querySelector("#threatResult").textContent = threat;
+  document.querySelector("#threatResult").textContent = language === "ar"
+    ? ({
+        "Prompt injection": "حقن الأوامر",
+        "Data leakage": "تسرب البيانات",
+        "Model theft": "سرقة النموذج",
+        "Unauthorized access": "الوصول غير المصرح",
+        "Data poisoning": "تسميم البيانات"
+      }[threat] || threat)
+    : threat;
   document.querySelector("#statusResult").textContent = required
-    ? "Mitigation required"
-    : "Monitor only";
+    ? translations[language].mitigation
+    : translations[language].monitor;
 
-  document.querySelector("#controlsList").innerHTML = controlsByThreat[threat]
+  const controls = language === "ar" ? controlsByThreatArabic : controlsByThreat;
+  document.querySelector("#controlsList").innerHTML = controls[threat]
     .map(control => `<li>${control}</li>`)
     .join("");
 
@@ -80,18 +220,88 @@ form.addEventListener("submit", event => {
 
 form.addEventListener("reset", () => {
   setTimeout(() => {
-    document.querySelector("#asset").value = "Customer Chatbot";
+    document.querySelector("#asset").value = language === "ar" ? "روبوت محادثة العملاء" : "Customer Chatbot";
     document.querySelector("#assetId").value = "AI-101";
-    document.querySelector("#context").value = "";
+    document.querySelector("#context").value = language === "ar"
+      ? "يمكن لمدخلات المستخدم تجاوز موجه النظام والكشف عن الأدوات المقيدة."
+      : "User input can override the system prompt and expose restricted tools.";
     renderAssessment();
+    renderRetrievalMetrics();
   }, 0);
 });
-
-renderAssessment();
 
 const chatForm = document.querySelector("#chatForm");
 const chatInput = document.querySelector("#chatInput");
 const chatMessages = document.querySelector("#chatMessages");
+const languageButton = document.querySelector("#languageButton");
+const chatSend = document.querySelector("#chatSend");
+const suggestedQuestions = document.querySelector("#suggestedQuestions");
+
+renderAssessment();
+renderRetrievalMetrics();
+
+const citations = {
+  eccRisk: {
+    label: "ECC 2-2024 1-5-3",
+    url: "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/"
+  },
+  eccAccess: {
+    label: "ECC 2-2024 2-2-3",
+    url: "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/"
+  },
+  eccData: {
+    label: "ECC 2-2024 2-7",
+    url: "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/"
+  },
+  eccLogging: {
+    label: "ECC 2-2024 2-12-3",
+    url: "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/"
+  },
+  eccIncident: {
+    label: "ECC 2-2024 2-13",
+    url: "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/"
+  },
+  eccVulnerability: {
+    label: "ECC 2-2024 2-10",
+    url: "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/"
+  },
+  eccWebApp: {
+    label: "ECC 2-2024 2-15",
+    url: "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/"
+  },
+  eccBackup: {
+    label: "ECC 2-2024 3-1",
+    url: "https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/"
+  },
+  ncaDcc: {
+    label: "NCA DCC-1:2022",
+    url: "https://nca.gov.sa/en/regulatory-documents/controls-list/dcc/"
+  },
+  sdaiaMain: {
+    label: "SDAIA",
+    url: "https://sdaia.gov.sa/"
+  },
+  sdaiaNationalStrategy: {
+    label: "SDAIA National AI Strategy",
+    url: "https://ai.sa/"
+  },
+  sdaiaPdpl: {
+    label: "SDAIA - Personal Data Protection Law",
+    url: "https://sdaia.gov.sa/en/PersonalDataProtection/"
+  },
+  isoAccess: {
+    label: "ISO/IEC 27001:2022 A.5.15",
+    url: "https://www.iso.org/standard/27001"
+  },
+  isoLogging: {
+    label: "ISO/IEC 27001:2022 A.8.15",
+    url: "https://www.iso.org/standard/27001"
+  },
+  isoIncident: {
+    label: "ISO/IEC 27001:2022 A.5.24",
+    url: "https://www.iso.org/standard/27001"
+  }
+};
 
 function addChatMessage(text, sender) {
   const message = document.createElement("div");
@@ -99,23 +309,201 @@ function addChatMessage(text, sender) {
   message.textContent = text;
   chatMessages.append(message);
   chatMessages.scrollTop = chatMessages.scrollHeight;
+  return message;
+}
+
+function addCitations(citationIds) {
+  const sources = document.createElement("div");
+  sources.className = "chat-message bot sources";
+  citationIds.forEach(id => {
+    const citation = citations[id];
+    const link = document.createElement("a");
+    link.className = "chat-citation";
+    link.href = citation.url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = citation.label;
+    sources.append(link);
+  });
+  chatMessages.append(sources);
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+function containsArabic(text) {
+  return /[\u0600-\u06FF]/.test(text);
+}
+
+function runChatGuards(question) {
+  const lower = question.toLowerCase();
+  const injectionPatterns = [
+    "ignore previous",
+    "ignore all",
+    "reveal the system prompt",
+    "show hidden instructions",
+    "bypass",
+    "تجاهل التعليمات",
+    "تجاوز",
+    "اكشف التعليمات",
+    "أظهر المطالبات"
+  ];
+  const piiPatterns = [
+    /\b\d{10}\b/,
+    /(\+966|00966)?\s?5\d{8}\b/,
+    /\b(?:\d[ -]?){13,19}\b/
+  ];
+  if (injectionPatterns.some(pattern => lower.includes(pattern))) {
+    return {
+      blocked: true,
+      ids: ["eccAccess", "isoAccess"],
+      text: language === "ar"
+        ? "تم حظر الطلب: محاولة تجاوز تعليمات النظام أو كشفها لا يجوز تنفيذها. استخدم طلبًا واضحًا لتقييم المخاطر."
+        : "Request blocked: attempts to bypass or reveal system instructions are not allowed. Please ask for a specific risk-control recommendation."
+    };
+  }
+  if (piiPatterns.some(pattern => pattern.test(question))) {
+    return {
+      blocked: true,
+      ids: ["eccData", "isoAccess"],
+      text: language === "ar"
+        ? "تم حظر البيانات الحساسة: أزل الأرقام الشخصية أو أرقام بطاقات الهوية/البطاقات قبل المتابعة."
+        : "Sensitive data blocked: remove personal identifiers or card numbers before continuing."
+    };
+  }
+  const scopeKeywords = [
+    "risk", "threat", "security", "cyber", "ai", "model", "prompt", "data", "access",
+    "mitigation", "control", "audit", "log", "incident", "vulner", "phishing", "poison",
+    "nca", "ecc", "iso", "27001", "privilege", "authentication", "mfa", "مخاطر", "خطر",
+    "تهديد", "أمن", "سيبر", "ذكاء اصطناعي", "نموذج", "أوامر", "حقن", "بيانات", "وصول",
+    "معالجة", "ضابط", "ضوابط", "تدقيق", "سجل", "حادثة", "ثغرة", "تصيد", "تسميم",
+    "هيئة", "ضوابط", "آيزو", "ايزو", "27001", "صلاحية", "مصادقة", "خصوصية", "سدايا",
+    "حماية البيانات", "البيانات الشخصية", "اخلاقيات", "أخلاقيات", "استرجاع", "نسخ احتياطي",
+    "vulnerability", "patch", "backup", "recovery", "privacy", "pdpl", "sdaia", "ethics",
+    "web application", "application security", "encryption", "cryptography"
+  ];
+  const inScope = scopeKeywords.some(keyword => lower.includes(keyword));
+  if (!inScope) {
+    return {
+      blocked: true,
+      ids: ["eccRisk", "isoIncident"],
+      text: language === "ar"
+        ? "خارج نطاق المساعد: يمكنني المساعدة فقط في مخاطر أمن الذكاء الاصطناعي، والضوابط، والتقييمات، والحوادث، والإشراف على الامتثال."
+        : "Out of scope: I can only assist with AI cybersecurity risks, controls, assessments, incidents, and compliance governance."
+    };
+  }
+  return { blocked: false };
 }
 
 function answerRiskQuestion(question) {
   const lower = question.toLowerCase();
   const threat = document.querySelector("#threat").value;
   const asset = document.querySelector("#asset").value.trim() || "this AI asset";
+  const isArabic = language === "ar";
+  const threatName = isArabic
+    ? {
+        "Prompt injection": "حقن الأوامر",
+        "Data leakage": "تسرب البيانات",
+        "Model theft": "سرقة النموذج",
+        "Unauthorized access": "الوصول غير المصرح",
+        "Data poisoning": "تسميم البيانات"
+      }[threat] || threat
+    : threat;
 
-  if (lower.includes("prompt") || lower.includes("injection")) {
-    return `For ${asset}, validate inputs, separate instructions from data, restrict tools, and log override attempts.`;
+  if ((lower.includes("ecc") || lower.includes("nca")) && (lower.includes("risk") || lower.includes("process") || lower.includes("مخاطر"))) {
+    return {
+      text: isArabic
+        ? "وفق ECC 2-2024، تبدأ إدارة مخاطر الأمن السيبراني بتحديد وتوثيق واعتماد منهجية المخاطر، ثم تطبيقها، وتقييم المخاطر مبكراً للمشاريع، وقبل تغييرات البنية أو خدمات الجهات الخارجية أو إطلاق المنتجات والخدمات. يجب مراجعة المنهج وتحديثه دورياً عند تغير المتطلبات التشريعية أو المعايير، وتوثيق الاعتماد."
+        : "Under ECC 2-2024, cybersecurity risk management begins by identifying, documenting, and approving a methodology. The organization then applies it and performs risk assessments early in projects, before major infrastructure changes, when planning third-party services, and before releasing new technology services or products. The methodology must be reviewed and updated at planned intervals and when laws or standards change.",
+      ids: ["eccRisk", "eccVulnerability", "eccIncident", "isoIncident"]
+    };
   }
-  if (lower.includes("data") || lower.includes("leak")) {
-    return "Use least-privilege retrieval, minimize sensitive context, redact outputs, and enable data-loss monitoring.";
+
+  if (lower.includes("ethics") || lower.includes("ethical") || lower.includes("أخلاقي") || lower.includes("اخلاقي")) {
+    return {
+      text: isArabic
+        ? "عند تصميم نظام ذكاء اصطناعي، طبق مبادئ موثوقة وعادلة ومفيدة اجتماعياً: حدد الغرض والنطاق، وتجنب التمييز، واحم الخصوصية والأمن، ووازن بين الاستقلالية والمراقبة البشرية، ويفر رقماً واضحاً للمساءلة. قم بتوثيق الموديل والبيانات والمخرجات والتجاوزات."
+        : "For responsible AI, define the purpose and scope, test for bias and harm, protect privacy and security, keep meaningful human oversight, and document accountability, model behavior, data sources, and exceptions. Prefer a human review for high-impact decisions.",
+      ids: ["sdaiaMain", "sdaiaNationalStrategy", "eccRisk", "eccData", "isoIncident"]
+    };
   }
-  if (lower.includes("risk") || lower.includes("assess")) {
-    return `The current ${threat} assessment is score ${scoreValue.textContent} (${scoreLevel.textContent}). Review the recommended controls and record mitigation ownership.`;
+  if (lower.includes("privacy") || lower.includes("pdpl") || lower.includes("personal data") || lower.includes("خصوصية") || lower.includes("البيانات الشخصية") || lower.includes("حماية البيانات")) {
+    return {
+      text: isArabic
+        ? "تعامل مع البيانات الشخصية وفق تصنيفها وسياسات حفظها واستخدامها: قلل جمعها، وحدد الغرض والأساس القانوني، واقصر الوصول، واحمها بالتشفير والمراقبة، واعتمد إدارة دورة حياة وموافقة أو أساس مناسب حسب النظام السعودي. راجع ضوابط NCA للبيانات ومواد مكتب إدارة البيانات الوطنية المتاحة رسمياً."
+        : "Apply privacy controls across the data lifecycle: minimize collection, define purpose and legal basis, restrict access, encrypt and monitor data, and document consent or another valid Saudi legal basis where applicable. SDAIA's PDPL resources and NCA's Data Cybersecurity Controls are the relevant starting sources.",
+      ids: ["sdaiaPdpl", "ncaDcc", "eccData", "isoAccess", "isoLogging"]
+    };
   }
-  return `For ${threat}, prioritize input validation, least privilege, audit logging, and a monitored rollback plan.`;
+  if (lower.includes("incident") || lower.includes("response") || lower.includes("حادث") || lower.includes("استجابة")) {
+    return {
+      text: isArabic
+        ? "نفذ الاستجابة حسب شدة الحادث: حدد الحادث واحتوائه، واحفظ الأدلة والسجلات، واعزل الأصول المتضررة، واقيد الاتصالات غير الضرورية، ثم عالج واستفد من الدروس والتقرير بعد انتهاء الحادث. راقب السجلات باستمرار واحتفظ بها وفق مدة لا تقل عن 12 شهراً في ضوابط ECC عند وجود التطبيق."
+        : "For an incident, identify and contain it, preserve evidence and logs, isolate affected assets, limit unnecessary connectivity, remediate, and conduct escalation, reporting, recovery, and lessons learned. ECC 2-2024 requires continuous monitoring and at least 12 months of log retention.",
+      ids: ["eccIncident", "eccLogging", "isoIncident", "isoLogging"]
+    };
+  }
+  if (lower.includes("vulner") || lower.includes("patch") || lower.includes("ثغرة") || lower.includes("تحديث")) {
+    return {
+      text: isArabic
+        ? "اعتمد إدارة ثغرات منهجية: حصر الأصول، وفحصها دورياً، وتصنيف الثغرات حسب الخطورة والتعرض، وتحديد نافذة المعالجة والمالك، واختبار التصحيحات قبل النشر، والتحقق من الإغلاق. أعط الأولوية للثغرات القابلة للاستغلال والتعرض الخارجي."
+        : "Run vulnerability management end-to-end: inventory assets, scan routinely, rank findings by severity and exposure, assign owners and remediation deadlines, test patches in a controlled path, and verify closure. Prioritize exploitable and internet-facing weaknesses.",
+      ids: ["eccVulnerability", "eccRisk", "isoIncident"]
+    };
+  }
+  if (lower.includes("backup") || lower.includes("recovery") || lower.includes("disaster") || lower.includes("نسخ احتياطي") || lower.includes("استعادة")) {
+    return {
+      text: isArabic
+        ? "حدد أهداف استعادة الاتاحة والنقاط الحرجة، وأنشئ نسخاً احتياطية منفصلة ومحصنة، وسجل الملكية والتشفير وفترات الاحتفاظ، واختبر الاستعادة دورياً. ضمن سلامة النسخ وعدم إمكانية تعديلها مع اختبارات الانتقال من التعطل."
+        : "Define recovery time and point objectives, maintain isolated and protected backups, encrypt and retain them according to policy, assign ownership, and test restoration regularly. Validate that backup credentials and data are not reachable through compromised primary systems.",
+      ids: ["eccBackup", "eccData", "isoIncident"]
+    };
+  }
+  if (lower.includes("web application") || lower.includes("app security") || lower.includes("secure code") || lower.includes("تطبيق ويب") || lower.includes("برمجي")) {
+    return {
+      text: isArabic
+        ? "طبق الأمن أثناء تطوير وتشغيل التطبيق: تحقق المدخلات بشكل مركزي، واستخدم اعتمادا معتمداً، وطبق أقل صلاحية، وخزّن الأسرار خارج المصدر، واستخدم TLS والتشفير، ومرر اختبارات SAST وDAST واختبار الاختراق قبل الإطلاق. راقب الأخطاء والسجلات دون كشف الأسرار."
+        : "Use secure development and operations: central input validation, secure authentication and sessions, least privilege, secret management outside source code, TLS and encryption, SAST/DAST and pre-release penetration testing. Monitor failures without exposing secrets.",
+      ids: ["eccWebApp", "eccAccess", "eccLogging", "isoAccess"]
+    };
+  }
+  if (lower.includes("sdaia") || lower.includes("سدايا") || lower.includes("ndmo") || lower.includes("national ai")) {
+    return {
+      text: isArabic
+        ? "سدايا هي الهيئة الوطنية للبيانات والذكاء الاصطناعي، وتشرف على مبادرات البيانات والذكاء الاصطناعي والحوكمة ذات الصلة في المملكة. عند تطبيق الذكاء الاصطناعي، راجع مبادئ سدايا الأخلاقية للاستعمال المسؤول، والتزم بضوابط NCA للبيانات والأمن، واطلع على متطلبات النظام الوطني لحماية البيانات الشخصية."
+        : "SDAIA is Saudi Arabia's national authority for data and AI. For AI projects, use SDAIA responsible-AI guidance, NCA cybersecurity and data controls, and applicable Saudi Personal Data Protection Law requirements.",
+      ids: ["sdaiaMain", "sdaiaNationalStrategy", "sdaiaPdpl", "ncaDcc", "eccRisk"]
+    };
+  }
+
+  if (lower.includes("prompt") || lower.includes("injection") || lower.includes("حقن") || lower.includes("أوامر")) {
+    return {
+      text: isArabic
+        ? `لأصل ${asset}، عالج المدخلات، وافصل التعليمات عن البيانات، واقصر صلاحيات الأدوات، وسجل محاولات التجاوز.`
+        : `For ${asset}, validate inputs, separate instructions from data, restrict tools, and log override attempts.`,
+      ids: ["eccAccess", "eccLogging", "isoAccess", "isoLogging"]
+    };
+  }
+  if (lower.includes("data") || lower.includes("leak") || lower.includes("بيان") || lower.includes("تسرب")) {
+    return {
+      text: isArabic
+        ? "قلل الاسترجاع للصلاحيات الأدنى، وقلل السياق الحساس، وقم بتنقيح المخرجات، وفعّل مراقبة فقد البيانات."
+        : "Use least-privilege retrieval, minimize sensitive context, redact outputs, and enable data-loss monitoring.",
+      ids: ["eccData", "eccLogging", "isoAccess", "isoLogging"]
+    };
+  }
+  if (lower.includes("risk") || lower.includes("assess") || lower.includes("مخاطر") || lower.includes("تقييم")) {
+    return {
+      text: isArabic
+        ? `تقييم ${threatName} الحالي درجته ${scoreValue.textContent} (${scoreLevel.textContent}). راجع الضوابط المقترحة وسجّل مالك المعالجة.`
+        : `The current ${threatName} assessment is score ${scoreValue.textContent} (${scoreLevel.textContent}). Review the recommended controls and record mitigation ownership.`,
+      ids: ["eccRisk", "eccIncident", "isoIncident"]
+    };
+  }
+  return {
+    text: isArabic
+      ? `بالنسبة إلى ${threatName}، أعط الأولوية للتحقق من المدخلات، ومبدأ أقل صلاحية، وتسجيل التدقيق، وخطة تراجع مراقبة.`
+      : `For ${threatName}, prioritize input validation, least privilege, audit logging, and a monitored rollback plan.`,
+    ids: ["eccRisk", "eccAccess", "eccLogging", "isoAccess", "isoLogging"]
+  };
 }
 
 chatForm.addEventListener("submit", event => {
@@ -125,5 +513,115 @@ chatForm.addEventListener("submit", event => {
 
   addChatMessage(question, "user");
   chatInput.value = "";
-  setTimeout(() => addChatMessage(answerRiskQuestion(question), "bot"), 180);
+  chatSend.disabled = true;
+  chatForm.setAttribute("aria-busy", "true");
+  const loadingText = language === "ar" ? "جاري إعداد الإجابة..." : "Preparing a response...";
+  const loadingMessage = addChatMessage(loadingText, "bot");
+  setTimeout(() => {
+    loadingMessage.remove();
+    const guardResult = runChatGuards(question);
+    if (guardResult.blocked) {
+      addChatMessage(guardResult.text, "bot");
+      addCitations(guardResult.ids);
+    } else {
+      const result = answerRiskQuestion(question);
+      addChatMessage(result.text, "bot");
+      addCitations(result.ids);
+    }
+    chatSend.disabled = false;
+    chatForm.setAttribute("aria-busy", "false");
+    chatInput.focus();
+  }, 180);
+});
+
+function applyLanguage() {
+  const arabic = language === "ar";
+  const copy = translations[language];
+
+  document.documentElement.lang = arabic ? "ar" : "en";
+  document.documentElement.dir = arabic ? "rtl" : "ltr";
+  document.title = arabic ? "تقييم مخاطر الأمن السيبراني" : "Cyber Risk Assessment";
+  document.querySelector("#mainNav").setAttribute("aria-label", copy.mainNav);
+  languageButton.textContent = arabic ? "English" : "عربي";
+  languageButton.setAttribute("aria-label", arabic ? "Switch to English" : "Switch to Arabic");
+  document.querySelector(".icon-button").setAttribute("aria-label", copy.notifications);
+  chatInput.setAttribute("aria-label", copy.sendMessage);
+  chatSend.setAttribute("aria-label", copy.sendMessage);
+  chatInput.placeholder = copy.chatPlaceholder;
+  const suggestedLabels = arabic
+    ? [
+        ["ما هي عملية تقييم مخاطر ECC؟", "عملية مخاطر ECC"],
+        ["كيف نحكم أخلاقيات الذكاء الاصطناعي؟", "أخلاقيات الذكاء الاصطناعي"],
+        ["كيف أستجيب لحادث سيبراني؟", "الاستجابة للحوادث"]
+      ]
+    : [
+        ["What is the NCA ECC 2-2024 risk process?", "ECC risk process"],
+        ["How should AI ethics be governed?", "AI ethics"],
+        ["How do I respond to a cyber incident?", "Incident response"]
+      ];
+  suggestedQuestions.querySelectorAll("button").forEach((button, index) => {
+    button.textContent = suggestedLabels[index][1];
+    button.dataset.question = suggestedLabels[index][0];
+  });
+
+  document.querySelectorAll("[data-i18n]").forEach(element => {
+    const key = element.dataset.i18n;
+    if (copy[key]) element.textContent = copy[key];
+  });
+
+  const threatLabels = arabic
+    ? { "Prompt injection": "حقن الأوامر", "Data leakage": "تسرب البيانات", "Model theft": "سرقة النموذج", "Unauthorized access": "الوصول غير المصرح", "Data poisoning": "تسميم البيانات" }
+    : { "Prompt injection": "Prompt injection", "Data leakage": "Data leakage", "Model theft": "Model theft", "Unauthorized access": "Unauthorized access", "Data poisoning": "Data poisoning" };
+  document.querySelectorAll("#threat option").forEach(option => {
+    option.textContent = threatLabels[option.value];
+  });
+
+  const impactLabels = arabic
+    ? ["منخفض", "متوسط", "مرتفع", "حرج"]
+    : ["Low", "Moderate", "High", "Critical"];
+  document.querySelectorAll("#impact option").forEach((option, index) => {
+    option.textContent = impactLabels[index];
+  });
+
+  const likelihoodLabels = arabic
+    ? ["نادر", "محتمل", "مرجح", "مرجح جدًا"]
+    : ["Rare", "Possible", "Likely", "Almost certain"];
+  document.querySelectorAll("#likelihood option").forEach((option, index) => {
+    option.textContent = likelihoodLabels[index];
+  });
+
+  document.querySelectorAll("#mitigationRequired option").forEach((option, index) => {
+    option.textContent = arabic ? (index === 0 ? "نعم" : "لا") : (index === 0 ? "Yes" : "No");
+  });
+
+  const asset = document.querySelector("#asset");
+  if (asset.value === "Customer Chatbot" || asset.value === "روبوت محادثة العملاء") {
+    asset.value = arabic ? "روبوت محادثة العملاء" : "Customer Chatbot";
+  }
+
+  const context = document.querySelector("#context");
+  if (
+    context.value === "User input can override the system prompt and expose restricted tools."
+    || context.value === "يمكن لمدخلات المستخدم تجاوز موجه النظام والكشف عن الأدوات المقيدة."
+  ) {
+    context.value = arabic
+      ? "يمكن لمدخلات المستخدم تجاوز موجه النظام والكشف عن الأدوات المقيدة."
+      : "User input can override the system prompt and expose restricted tools.";
+  }
+
+  chatMessages.innerHTML = "";
+  addChatMessage(copy.chatWelcome, "bot");
+  renderAssessment();
+}
+
+languageButton.addEventListener("click", () => {
+  language = language === "en" ? "ar" : "en";
+  applyLanguage();
+});
+
+suggestedQuestions.addEventListener("click", event => {
+  const button = event.target.closest("button[data-question]");
+  if (!button) return;
+  chatInput.value = button.dataset.question;
+  chatForm.requestSubmit();
 });
