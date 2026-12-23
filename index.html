@@ -40,8 +40,58 @@
             <p class="step" data-i18n="newAssessment">NEW ASSESSMENT</p>
             <h2 data-i18n="evaluateRisk">Evaluate an AI system risk</h2>
           </div>
-          <button class="secondary-button" id="resetButton" type="reset" data-i18n="clear">Clear</button>
+          <div class="panel-actions">
+            <button class="secondary-button" id="saveAssessmentButton" type="button" data-i18n="save">Save</button>
+            <button class="secondary-button" id="loadAssessmentButton" type="button" data-i18n="load">Load</button>
+            <button class="secondary-button" id="resetButton" type="reset" data-i18n="clear">Clear</button>
+          </div>
         </div>
+
+        <div class="assessment-progress" aria-label="Assessment progress">
+          <button class="progress-step active" type="button" data-step="1"><span>1</span><small data-i18n="scopeStep">Scope</small></button>
+          <button class="progress-step" type="button" data-step="2"><span>2</span><small data-i18n="evidenceStep">Evidence</small></button>
+          <button class="progress-step" type="button" data-step="3"><span>3</span><small data-i18n="controlsStep">Controls</small></button>
+          <button class="progress-step" type="button" data-step="4"><span>4</span><small data-i18n="reviewStep">Review</small></button>
+        </div>
+
+        <section class="system-profile">
+          <div class="section-heading-row">
+            <div>
+              <p class="section-label" data-i18n="systemProfile">AI SYSTEM PROFILE</p>
+              <h3 data-i18n="systemProfileTitle">Define the system boundary</h3>
+            </div>
+            <span class="required-note" data-i18n="requiredNote">Core fields</span>
+          </div>
+          <div class="production-grid system-profile-grid">
+            <label><span data-i18n="modelFamily">Model / provider</span>
+              <input id="modelFamily" name="modelFamily" value="Managed generative AI model" placeholder="Provider or model family">
+            </label>
+            <label><span data-i18n="systemType">System type</span>
+              <select id="systemType" name="systemType">
+                <option>Chat assistant</option>
+                <option>Retrieval augmented generation</option>
+                <option>Agent with tools</option>
+                <option>AI decision support</option>
+                <option>Computer vision / multimodal</option>
+              </select>
+            </label>
+            <label><span data-i18n="internetExposure">Internet exposure</span>
+              <select id="internetExposure" name="internetExposure">
+                <option>Internal only</option>
+                <option selected>Public-facing</option>
+                <option>Restricted customer portal</option>
+              </select>
+            </label>
+            <label><span data-i18n="toolAutonomy">Tool autonomy</span>
+              <select id="toolAutonomy" name="toolAutonomy">
+                <option>No tools</option>
+                <option selected>Read-only tools</option>
+                <option>Low-risk side effects</option>
+                <option>High-impact actions</option>
+              </select>
+            </label>
+          </div>
+        </section>
 
         <div class="form-grid">
           <label><span data-i18n="assetName">Asset name</span>
@@ -91,6 +141,24 @@
           <textarea id="context" name="context" rows="4">User input can override the system prompt and expose restricted tools.</textarea>
         </label>
 
+        <section class="evidence-section">
+          <div class="section-heading-row">
+            <div>
+              <p class="section-label" data-i18n="evidenceChecklist">EVIDENCE CHECKLIST</p>
+              <h3 data-i18n="evidenceChecklistTitle">Document what has been verified</h3>
+            </div>
+            <span class="evidence-meter"><strong id="evidenceCount">0</strong>/<span id="evidenceTotal">6</span></span>
+          </div>
+          <div class="evidence-grid">
+            <label><input class="evidence-check" type="checkbox" value="Architecture and data-flow review"><span data-i18n="evArchitecture">Architecture / data-flow review</span></label>
+            <label><input class="evidence-check" type="checkbox" value="Security configuration review"><span data-i18n="evConfig">Security configuration review</span></label>
+            <label><input class="evidence-check" type="checkbox" value="Prompt injection testing"><span data-i18n="evPrompt">Prompt / adversarial testing</span></label>
+            <label><input class="evidence-check" type="checkbox" value="Access and privilege review"><span data-i18n="evAccess">Access / privilege review</span></label>
+            <label><input class="evidence-check" type="checkbox" value="Logging and monitoring review"><span data-i18n="evLogging">Logging / monitoring review</span></label>
+            <label><input class="evidence-check" type="checkbox" value="Incident and recovery test"><span data-i18n="evRecovery">Incident / recovery test</span></label>
+          </div>
+        </section>
+
         <div class="production-grid">
           <label><span data-i18n="systemOwner">System owner</span>
             <input id="systemOwner" name="systemOwner" value="AI Operations Team" autocomplete="organization">
@@ -126,6 +194,22 @@
             </select>
           </label>
         </div>
+
+        <section class="test-plan-section">
+          <div class="section-heading-row">
+            <div>
+              <p class="section-label" data-i18n="testPlan">CONTROL TEST PLAN</p>
+              <h3 data-i18n="testPlanTitle">Convert findings into validation tasks</h3>
+            </div>
+            <div class="test-plan-actions">
+              <button id="generateTestPlanButton" class="small-action-button" type="button" data-i18n="generatePlan">Generate plan</button>
+              <button id="copyTestPlanButton" class="small-action-button" type="button" data-i18n="copyPlan">Copy plan</button>
+            </div>
+          </div>
+          <div id="testPlanList" class="test-plan-list">
+            <div class="test-plan-empty" data-i18n="testPlanEmpty">Generate a threat-specific test plan after selecting an assessment threat.</div>
+          </div>
+        </section>
 
         <button class="primary-button" type="submit"><span data-i18n="assessRisk">Assess risk</span><span>→</span></button>
       </form>
