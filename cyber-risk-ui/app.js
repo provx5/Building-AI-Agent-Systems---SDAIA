@@ -29,6 +29,26 @@ const controlsByThreat = {
     "Validate training data sources",
     "Add outlier and drift detection",
     "Maintain a clean training checkpoint"
+  ],
+  "AI bias and discrimination": [
+    "Test datasets for demographic representativeness",
+    "Run fairness, bias, and impact assessments",
+    "Define remediation and appeal procedures"
+  ],
+  "Insufficient human oversight": [
+    "Define stop, override, and escalation authority",
+    "Train competent human reviewers",
+    "Monitor overrides and decision outcomes"
+  ],
+  "EU AI Act non-compliance": [
+    "Classify the AI system under the EU AI Act",
+    "Maintain technical documentation and risk records",
+    "Implement conformity assessment and post-market monitoring"
+  ],
+  "AI management system gap": [
+    "Establish AI policy and accountable roles",
+    "Assess AI risks across the lifecycle",
+    "Audit controls against ISO/IEC 42001:2023"
   ]
 };
 
@@ -57,6 +77,26 @@ const controlsByThreatArabic = {
     "التحقق من مصادر بيانات التدريب",
     "إضافة كشف للقيم الشاذة والانحراف",
     "الحفاظ على نسخة تدريب نظيفة"
+  ],
+  "AI bias and discrimination": [
+    "اختبار تمثيلية مجموعات البيانات والفئات",
+    "تطبيق تقييمات العدالة والانحياز والأثر",
+    "تحديد إجراءات التصحيح والتظلم"
+  ],
+  "Insufficient human oversight": [
+    "تحديد صلاحية الإيقاف والتجاوز والتصعيد",
+    "تدريب المراجعين البشريين المؤهلين",
+    "مراقبة قرارات التجاوز والنتائج"
+  ],
+  "EU AI Act non-compliance": [
+    "تصنيف نظام الذكاء الاصطناعي وفق قانون الاتحاد الأوروبي",
+    "حفظ الوثائق التقنية وسجلات المخاطر",
+    "تطبيق تقييم المطابقة والمراقبة بعد التسويق"
+  ],
+  "AI management system gap": [
+    "إقرار سياسة الذكاء الاصطناعي وتحديد أدوار المساءلة",
+    "تقييم مخاطر الذكاء الاصطناعي عبر دورة حياته",
+    "تدقيق الضوابط وفق ISO/IEC 42001:2023"
   ]
 };
 
@@ -197,7 +237,11 @@ function renderAssessment() {
         "Data leakage": "تسرب البيانات",
         "Model theft": "سرقة النموذج",
         "Unauthorized access": "الوصول غير المصرح",
-        "Data poisoning": "تسميم البيانات"
+        "Data poisoning": "تسميم البيانات",
+        "AI bias and discrimination": "تحيز الذكاء الاصطناعي والتمييز",
+        "Insufficient human oversight": "عدم كفاية الإشراف البشري",
+        "EU AI Act non-compliance": "عدم الامتثال لقانون الذكاء الاصطناعي الأوروبي",
+        "AI management system gap": "فجوة في نظام إدارة الذكاء الاصطناعي"
       }[threat] || threat)
     : threat;
   document.querySelector("#statusResult").textContent = required
@@ -300,6 +344,14 @@ const citations = {
   isoIncident: {
     label: "ISO/IEC 27001:2022 A.5.24",
     url: "https://www.iso.org/standard/27001"
+  },
+  euAiAct: {
+    label: "EU AI Act — Regulation (EU) 2024/1689",
+    url: "https://eur-lex.europa.eu/eli/reg/2024/1689/oj"
+  },
+  iso42001: {
+    label: "ISO/IEC 42001:2023",
+    url: "https://www.iso.org/standard/81230.html"
   }
 };
 
@@ -378,7 +430,11 @@ function runChatGuards(question) {
     "هيئة", "ضوابط", "آيزو", "ايزو", "27001", "صلاحية", "مصادقة", "خصوصية", "سدايا",
     "حماية البيانات", "البيانات الشخصية", "اخلاقيات", "أخلاقيات", "استرجاع", "نسخ احتياطي",
     "vulnerability", "patch", "backup", "recovery", "privacy", "pdpl", "sdaia", "ethics",
-    "web application", "application security", "encryption", "cryptography"
+    "web application", "application security", "encryption", "cryptography",
+    "eu ai act", "european union", "42001", "42001:2023", "bias", "fairness",
+    "human oversight", "discrimination", "conformity", "high-risk ai", "مسؤولية",
+    "التحيز", "التمييز", "الإشراف البشري", "قانون الذكاء الاصطناعي", "الاتحاد الأوروبي",
+    "عالية المخاطر", "مطابقة", "نظام إدارة الذكاء الاصطناعي"
   ];
   const inScope = scopeKeywords.some(keyword => lower.includes(keyword));
   if (!inScope) {
@@ -404,9 +460,46 @@ function answerRiskQuestion(question) {
         "Data leakage": "تسرب البيانات",
         "Model theft": "سرقة النموذج",
         "Unauthorized access": "الوصول غير المصرح",
-        "Data poisoning": "تسميم البيانات"
+        "Data poisoning": "تسميم البيانات",
+        "AI bias and discrimination": "تحيز الذكاء الاصطناعي والتمييز",
+        "Insufficient human oversight": "عدم كفاية الإشراف البشري",
+        "EU AI Act non-compliance": "عدم الامتثال لقانون الذكاء الاصطناعي الأوروبي",
+        "AI management system gap": "فجوة في نظام إدارة الذكاء الاصطناعي"
       }[threat] || threat
     : threat;
+
+  if (lower.includes("eu ai act") || lower.includes("european ai act") || lower.includes("قانون الذكاء الاصطناعي") || lower.includes("الاتحاد الأوروبي") || lower.includes("عالية المخاطر")) {
+    return {
+      text: isArabic
+        ? "ابدأ بتصنيف نظام الذكاء الاصطناعي وفق قانون الاتحاد الأوروبي للذكاء الاصطناعي (EU AI Act، اللائحة (EU) 2024/1689): حدد المحظورات والمخاطر غير المقبولة والمخاطر العالية والشفافية والأنظمة ذات مخاطر محدودة. للنظم عالية المخاطر، وثق المخاطر والبيانات والاختبارات والإشراف البشري، وأنشئ إدارة جودة، ومراقبة ما بعد التسويق، وامتثالاً للجهة المخولة طبق الجدول الزمني المعتمد."
+        : "Start with an EU AI Act classification under Regulation (EU) 2024/1689: determine whether the system is prohibited, high-risk, transparency-sensitive, limited-risk, or outside a restricted category. For high-risk systems, document risk management, data governance, testing, human oversight, quality management, post-market monitoring, and applicable conformity requirements according to the phased implementation timetable.",
+      ids: ["euAiAct", "iso42001", "eccRisk", "isoIncident"]
+    };
+  }
+  if (lower.includes("42001") || lower.includes("ai management system") || lower.includes("نظام إدارة الذكاء الاصطناعي") || lower.includes("iso 42001")) {
+    return {
+      text: isArabic
+        ? "ISO/IEC 42001:2023 هو إطار لنظام إدارة الذكاء الاصطناعي (AIMS). أنشئ سياقاً وأهدافاً وسياسة ومساءلة، وحدد مخاطر وفرص الذكاء الاصطناعي عبر دورة حياته، ونفذ ضوابط شاملة، ولاحق مؤشرات الأداء والجهات المتأثرة، وأجر مراجعات تدقيقية وتحسيناً مستمراً."
+        : "ISO/IEC 42001:2023 defines an Artificial Intelligence Management System (AIMS). Establish context, policy, objectives, accountable roles, AI risk and opportunity assessment across the lifecycle, operational controls, performance monitoring, affected-party oversight, internal audit, and continual improvement.",
+      ids: ["iso42001", "euAiAct", "eccRisk", "eccData"]
+    };
+  }
+  if (lower.includes("bias") || lower.includes("fairness") || lower.includes("discrimination") || lower.includes("التحيز") || lower.includes("التمييز")) {
+    return {
+      text: isArabic
+        ? "اختبر التحيز والتمييز قبل النشر وبعده عبر فئات مؤثرة ومقاييس عدالة مناسبة للحالة. راجع تمثيلية البيانات، وجودتها، واستخدام الميزات المحظورة أو الوكيلة، ثم وثق الحدود والحكم الإنساني والتظلم والتصحيح والمراجعة الدورية."
+        : "Test for bias and discrimination before and after deployment using representative datasets and fairness metrics appropriate to the use case. Review data quality, protected attributes, proxy features, outcome disparities, human appeal mechanisms, remediation, and periodic re-testing.",
+      ids: ["euAiAct", "iso42001", "eccData", "isoIncident"]
+    };
+  }
+  if (lower.includes("human oversight") || lower.includes("الإشراف البشري") || lower.includes("human in the loop")) {
+    return {
+      text: isArabic
+        ? "صمم الإشراف البشري بحيث يمكن للمستخدم المؤهل فهم مدخلات النظام ومخرجاته وحدوده، والتدخل أو الإيقاف أو التراجع، وتصعيد الحالات، وتوثيق القرارات. لا يعادل الإشراف البشري الإعلامي أو العرضي رقابة فعالة؛ يجب تحديد الصلاحيات والتدريب والعتبات والاستقلالية."
+        : "Design human oversight so authorized people can understand system inputs, outputs and limits, intervene, stop or override decisions, escalate cases, and record actions. Nominal oversight is insufficient: define authority, competence, thresholds, independence, and auditability.",
+      ids: ["euAiAct", "iso42001", "eccAccess", "eccIncident"]
+    };
+  }
 
   if ((lower.includes("ecc") || lower.includes("nca")) && (lower.includes("risk") || lower.includes("process") || lower.includes("مخاطر"))) {
     return {
@@ -570,8 +663,28 @@ function applyLanguage() {
   });
 
   const threatLabels = arabic
-    ? { "Prompt injection": "حقن الأوامر", "Data leakage": "تسرب البيانات", "Model theft": "سرقة النموذج", "Unauthorized access": "الوصول غير المصرح", "Data poisoning": "تسميم البيانات" }
-    : { "Prompt injection": "Prompt injection", "Data leakage": "Data leakage", "Model theft": "Model theft", "Unauthorized access": "Unauthorized access", "Data poisoning": "Data poisoning" };
+    ? {
+        "Prompt injection": "حقن الأوامر",
+        "Data leakage": "تسرب البيانات",
+        "Model theft": "سرقة النموذج",
+        "Unauthorized access": "الوصول غير المصرح",
+        "Data poisoning": "تسميم البيانات",
+        "AI bias and discrimination": "تحيز الذكاء الاصطناعي والتمييز",
+        "Insufficient human oversight": "عدم كفاية الإشراف البشري",
+        "EU AI Act non-compliance": "عدم الامتثال لقانون الذكاء الاصطناعي الأوروبي",
+        "AI management system gap": "فجوة في نظام إدارة الذكاء الاصطناعي"
+      }
+    : {
+        "Prompt injection": "Prompt injection",
+        "Data leakage": "Data leakage",
+        "Model theft": "Model theft",
+        "Unauthorized access": "Unauthorized access",
+        "Data poisoning": "Data poisoning",
+        "AI bias and discrimination": "AI bias and discrimination",
+        "Insufficient human oversight": "Insufficient human oversight",
+        "EU AI Act non-compliance": "EU AI Act non-compliance",
+        "AI management system gap": "AI management system gap"
+      };
   document.querySelectorAll("#threat option").forEach(option => {
     option.textContent = threatLabels[option.value];
   });

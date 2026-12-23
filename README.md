@@ -18,6 +18,7 @@ An interactive bilingual AI cybersecurity risk assessment demo for learning how 
 - Bilingual chatbot responses
 - Scope and sensitive-data guards
 - Citations to NCA ECC 2-2024, NCA DCC-1:2022, SDAIA, and ISO/IEC 27001:2022
+- EU AI Act and ISO/IEC 42001:2023 risk classification and governance support
 - Hit@K and MRR retrieval evaluation
 - Desktop and mobile responsive layout
 
