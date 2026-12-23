@@ -181,6 +181,15 @@ input:hover, select:hover, textarea:hover { border-color: #bac9c3; }
 input:focus, select:focus, textarea:focus { border-color: #74a391; box-shadow: 0 0 0 4px #edf4f1; }
 .evidence-label { display: block; margin-top: 20px; }
 
+.production-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 18px;
+}
+.production-grid input,
+.production-grid select { height: 42px; }
+
 .primary-button {
   width: 100%;
   height: 52px;
@@ -339,6 +348,14 @@ input:focus, select:focus, textarea:focus { border-color: #74a391; box-shadow: 0
 .controls-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
 .controls-list li { position: relative; padding: 9px 10px 9px 30px; border: 1px solid #edf1ef; border-radius: 8px; background: #fff; font-size: 12px; line-height: 1.45; }
 .controls-list li::before { content: ""; position: absolute; left: 12px; top: 15px; width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 3px #e6f1ed; }
+.control-reference {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 8px;
+  line-height: 1.35;
+}
 .confidence { padding: 18px 2px 0; display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; }
 .confidence strong { color: var(--ink); }
 
@@ -501,6 +518,7 @@ html[dir="rtl"] .chat-message.user { border-radius: 12px 12px 12px 4px; }
   .assessment-panel { padding: 30px 28px; }
   .results-panel { border-left: 0; border-top: 1px solid var(--line); padding: 30px 28px; }
   .chat-messages { height: 220px; }
+  .production-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 620px) {
@@ -517,6 +535,7 @@ html[dir="rtl"] .chat-message.user { border-radius: 12px 12px 12px 4px; }
   .workspace { min-height: 0; }
   .assessment-panel, .results-panel { padding: 24px 20px; }
   .form-grid { grid-template-columns: 1fr; }
+  .production-grid { grid-template-columns: 1fr; }
   .panel-heading h2 { font-size: 17px; }
   .chatbot { padding: 14px; }
   .chat-messages { height: 190px; }

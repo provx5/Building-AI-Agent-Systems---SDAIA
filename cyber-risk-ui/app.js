@@ -100,6 +100,18 @@ const controlsByThreatArabic = {
   ]
 };
 
+const controlReferencesByThreat = {
+  "Prompt injection": ["OWASP LLM01", "OWASP LLM07", "MITRE ATLAS AML.T0051", "ECC 2-2024 2-15", "ISO/IEC 27001:2022 A.5.15"],
+  "Data leakage": ["OWASP LLM02", "OWASP LLM06", "ECC 2-2024 2-7", "NCA DCC-1:2022", "ISO/IEC 27001:2022 A.5.33"],
+  "Model theft": ["MITRE ATLAS AML.T0009", "OWASP LLM10", "ECC 2-2024 2-2-3", "ISO/IEC 27001:2022 A.5.15"],
+  "Unauthorized access": ["ECC 2-2024 2-2-3", "ISO/IEC 27001:2022 A.5.15", "ISO/IEC 27001:2022 A.8.2"],
+  "Data poisoning": ["OWASP LLM03", "OWASP LLM05", "MITRE ATLAS AML.T0020", "ECC 2-2024 2-7", "ISO/IEC 42001:2023 8.4"],
+  "AI bias and discrimination": ["EU AI Act Art. 10", "EU AI Act Art. 15", "ISO/IEC 42001:2023 6.1", "NIST AI RMF MEASURE"],
+  "Insufficient human oversight": ["EU AI Act Art. 14", "ISO/IEC 42001:2023 9.1", "NIST AI RMF GOVERN"],
+  "EU AI Act non-compliance": ["EU AI Act Arts. 9–15", "EU AI Act Art. 16", "EU AI Act Art. 43", "ISO/IEC 42001:2023"],
+  "AI management system gap": ["ISO/IEC 42001:2023 4–10", "NIST AI RMF GOVERN", "ECC 2-2024 1-5"]
+};
+
 const translations = {
   en: {
     dashboard: "Dashboard", assessments: "Assessments", assets: "Assets", threats: "Threats",
@@ -108,13 +120,16 @@ const translations = {
     assetName: "Asset name", assetId: "Asset ID", threatType: "Threat type", impact: "Impact",
     likelihood: "Likelihood", mitigationRequired: "Mitigation required", evidenceContext: "Evidence or incident context",
     assessRisk: "Assess risk", riskScore: "RISK SCORE", assessment: "ASSESSMENT", asset: "Asset",
-    threat: "Threat", status: "Status", recommendedControls: "RECOMMENDED CONTROLS",
+    threat: "Threat", status: "Status", recommendedControls: "CONTROL REQUIREMENTS AND REFERENCES",
     modelConfidence: "Model confidence", aiAssistant: "AI ASSESSMENT ASSISTANT",
     retrievalEvaluation: "RETRIEVAL EVALUATION", evaluationNote: "Keyword retrieval · 5 bilingual questions",
     mitigation: "Mitigation required", monitor: "Monitor only", low: "LOW", medium: "MEDIUM",
-    high: "HIGH", critical: "CRITICAL", chatWelcome: "Describe an AI security risk or ask for controls.",
+    high: "HIGH", critical: "CRITICAL", chatWelcome: "Enter an AI security concern or ask for control guidance.",
     chatPlaceholder: "Ask about this risk...", sendMessage: "Send message", mainNav: "Main navigation",
     notifications: "Notifications", exportReport: "Export cyber risk report",
+    systemOwner: "System owner", assessor: "Assessed by", dueDate: "Mitigation due date",
+    dataClassification: "Data classification", deploymentEnvironment: "Deployment environment",
+    approvalStatus: "Approval status",
     liveThreatFeed: "LIVE THREAT FEED", loadingThreatFeed: "Loading live vulnerabilities...",
     feedUnavailable: "Live feed unavailable. Check the source connection.", feedRefreshed: "Updated"
   },
@@ -125,13 +140,16 @@ const translations = {
     assetName: "اسم الأصل", assetId: "معرّف الأصل", threatType: "نوع التهديد", impact: "الأثر",
     likelihood: "الاحتمالية", mitigationRequired: "المعالجة المطلوبة", evidenceContext: "السياق الدليل أو الواقعة",
     assessRisk: "تقييم المخاطر", riskScore: "درجة المخاطر", assessment: "التقييم", asset: "الأصل",
-    threat: "التهديد", status: "الحالة", recommendedControls: "الضوابط المقترحة",
+    threat: "التهديد", status: "الحالة", recommendedControls: "متطلبات الضوابط والمراجع",
     modelConfidence: "ثقة النموذج", aiAssistant: "مساعد تقييم المخاطر بالذكاء الاصطناعي",
     retrievalEvaluation: "تقييم الاسترجاع", evaluationNote: "استرجاع بالكلمات المفتاحية · 5 أسئلة ثنائية اللغة",
     mitigation: "المعالجة مطلوبة", monitor: "المراقبة فقط", low: "منخفض", medium: "متوسط",
-    high: "مرتفع", critical: "حرج", chatWelcome: "صِف خطرًا متعلقًا بأمن الذكاء الاصطناعي أو اطلب ضوابط.",
+    high: "مرتفع", critical: "حرج", chatWelcome: "أدخل مسألة أمنية متعلقة بالذكاء الاصطناعي أو اطلب إرشاداً للضوابط.",
     chatPlaceholder: "اسأل عن هذه المخاطر...", sendMessage: "إرسال الرسالة", mainNav: "التنقل الرئيسي",
     notifications: "الإشعارات", exportReport: "تصدير تقرير تقييم المخاطر السيبرانية",
+    systemOwner: "مالك النظام", assessor: "المقيّم", dueDate: "موعد المعالجة",
+    dataClassification: "تصنيف البيانات", deploymentEnvironment: "بيئة التشغيل",
+    approvalStatus: "حالة الاعتماد",
     liveThreatFeed: "تغذية التهديدات المباشرة", loadingThreatFeed: "جاري تحميل الثغرات المباشرة...",
     feedUnavailable: "التغذية المباشرة غير متاحة. تحقق من اتصال المصدر.", feedRefreshed: "تم التحديث"
   }
@@ -226,6 +244,14 @@ function renderAssessment() {
     color = "#c78729";
   }
 
+  const dueDateField = document.querySelector("#dueDate");
+  if (dueDateField && !dueDateField.value) {
+    const days = level === "CRITICAL" ? 7 : level === "HIGH" ? 14 : level === "MEDIUM" ? 30 : 60;
+    const due = new Date();
+    due.setDate(due.getDate() + days);
+    dueDateField.value = due.toISOString().slice(0, 10);
+  }
+
   scoreValue.textContent = score;
   scoreLevel.textContent = language === "ar"
     ? { LOW: "منخفض", MEDIUM: "متوسط", HIGH: "مرتفع", CRITICAL: "حرج" }[level]
@@ -254,7 +280,11 @@ function renderAssessment() {
 
   const controls = language === "ar" ? controlsByThreatArabic : controlsByThreat;
   document.querySelector("#controlsList").innerHTML = controls[threat]
-    .map(control => `<li>${control}</li>`)
+    .map((control, index) => `
+      <li>
+        <span>${control}</span>
+        <small class="control-reference">${controlReferencesByThreat[threat]?.[index] || controlReferencesByThreat[threat]?.[0] || ""}</small>
+      </li>`)
     .join("");
 
   const confidence = required ? 92 : 78;
@@ -787,13 +817,23 @@ function exportCyberRiskReport() {
   const likelihood = document.querySelector("#likelihood").options[document.querySelector("#likelihood").selectedIndex].text;
   const status = document.querySelector("#statusResult").textContent;
   const context = document.querySelector("#context").value.trim();
-  const controls = [...document.querySelectorAll("#controlsList li")].map(item => item.textContent);
+  const controls = [...document.querySelectorAll("#controlsList li")].map(item => ({
+    control: item.querySelector("span")?.textContent || item.textContent,
+    reference: item.querySelector(".control-reference")?.textContent || ""
+  }));
+  const systemOwner = document.querySelector("#systemOwner")?.value.trim();
+  const assessor = document.querySelector("#assessor")?.value.trim();
+  const dueDate = document.querySelector("#dueDate")?.value;
+  const dataClassification = document.querySelector("#dataClassification")?.value;
+  const deploymentEnvironment = document.querySelector("#deploymentEnvironment")?.value;
+  const approvalStatus = document.querySelector("#approvalStatus")?.value;
   const score = scoreValue.textContent;
   const level = scoreLevel.text;
   const generated = new Date().toISOString();
   const isArabic = language === "ar";
   const title = isArabic ? "تقرير تقييم مخاطر الذكاء الاصطناعي السيبراني" : "AI Cyber Risk Assessment Report";
   const profile = getThreatProfile(threat, isArabic);
+  const documentId = `CRA-${assetId || "AI"}-${generated.slice(0, 10).replaceAll("-", "")}-${String(score).padStart(2, "0")}`;
 
   const sourceLinks = [
     ["NIST AI RMF 1.0", "https://www.nist.gov/itl/ai-risk-management-framework"],
@@ -823,10 +863,11 @@ table{width:100%;border-collapse:collapse}td,th{border:1px solid #dfe5e2;padding
 <body>
 <h1>${escapeHtml(title)}</h1>
 <p class="meta">${escapeHtml(generated)}</p>
+<p class="meta">${isArabic ? "معرّف التقرير" : "Report ID"}: <strong>${escapeHtml(documentId)}</strong></p>
 <h2>${isArabic ? "التنبيه التنفيذي" : "Executive finding"}</h2>
 <p class="callout">${escapeHtml(isArabic
-    ? `تقدير الخطر الأولي للأصل ${asset} هو ${level} بدرجة ${score}. يجب معالجة هذا التهديد ضمن خطة عمل ذات مالك ومهلة وأدلة إغلاق.`
-    : `The preliminary risk rating for ${asset} is ${level}, with score ${score}. The threat should be treated through an owned remediation plan with deadlines and closure evidence.`)}</p>
+    ? `التقييم للأصل ${asset} هو ${level} بدرجة ${score}. تتطلب النتيجة خطة معالجة ذات مالك ومهلة وأدلة إغلاق قابلة للتدقيق.`
+    : `The documented risk rating for ${asset} is ${level}, with score ${score}. The finding requires an owned remediation plan with a due date and auditable closure evidence.`)}</p>
 <h2>${isArabic ? "ملخص المخاطر" : "Risk summary"}</h2>
 <p class="score">${escapeHtml(score)} — <span class="level">${escapeHtml(level)}</span></p>
 <table><tbody>
@@ -835,6 +876,12 @@ table{width:100%;border-collapse:collapse}td,th{border:1px solid #dfe5e2;padding
 <tr><th>${isArabic ? "الأثر" : "Impact"}</th><td>${escapeHtml(impact)}</td></tr>
 <tr><th>${isArabic ? "الاحتمالية" : "Likelihood"}</th><td>${escapeHtml(likelihood)}</td></tr>
 <tr><th>${isArabic ? "الحالة" : "Status"}</th><td>${escapeHtml(status)}</td></tr>
+<tr><th>${isArabic ? "مالك النظام" : "System owner"}</th><td>${escapeHtml(systemOwner || "Not assigned")}</td></tr>
+<tr><th>${isArabic ? "المقيّم" : "Assessed by"}</th><td>${escapeHtml(assessor || "Not recorded")}</td></tr>
+<tr><th>${isArabic ? "بيئة التشغيل" : "Deployment environment"}</th><td>${escapeHtml(deploymentEnvironment || "Not specified")}</td></tr>
+<tr><th>${isArabic ? "تصنيف البيانات" : "Data classification"}</th><td>${escapeHtml(dataClassification || "Not specified")}</td></tr>
+<tr><th>${isArabic ? "موعد المعالجة" : "Mitigation due date"}</th><td>${escapeHtml(dueDate || "Not assigned")}</td></tr>
+<tr><th>${isArabic ? "حالة الاعتماد" : "Approval status"}</th><td>${escapeHtml(approvalStatus || "Draft")}</td></tr>
 </tbody></table>
 <h2>${isArabic ? "الأدلة والسياق" : "Evidence and context"}</h2>
 <p class="callout">${escapeHtml(context || (isArabic ? "لم يتم تقديم سياق للحادث." : "No incident context was provided."))}</p>
@@ -844,7 +891,7 @@ table{width:100%;border-collapse:collapse}td,th{border:1px solid #dfe5e2;padding
 <p>${escapeHtml(profile.assets)}</p>
 <h2>${isArabic ? "دليل التحقق المطلوب" : "Evidence needed for validation"}</h2>
 <p>${escapeHtml(profile.evidence)}</p>
-<h2>${isArabic ? "الضوابط المقترحة" : "Recommended controls"}</h2>
+<h2>${isArabic ? "متطلبات الضوابط والمراجع" : "Control requirements and traceability"}</h2>
 <table class="control-table"><thead><tr>
 <th>${isArabic ? "الأولوية" : "Priority"}</th>
 <th>${isArabic ? "الضابط" : "Control"}</th>
@@ -852,7 +899,7 @@ table{width:100%;border-collapse:collapse}td,th{border:1px solid #dfe5e2;padding
 <th>${isArabic ? "دليل الإغلاق" : "Closure evidence"}</th>
 </tr></thead><tbody>${controls.map((control, index) => `
 <tr><td>${index === 0 ? (isArabic ? "عالية" : "High") : (isArabic ? "متوسطة" : "Medium")}</td>
-<td>${escapeHtml(control)}</td>
+<td>${escapeHtml(control.control)}<br><small>${escapeHtml(control.reference)}</small></td>
 <td>${isArabic ? "فريق أمن الذكاء الاصطناعي أو الأمن السيبراني" : "AI Security or Cybersecurity team"}</td>
 <td>${isArabic ? "سياسة معتمدة، اختبار، سجل تنفيذ، ومراجع مستقل" : "Approved policy, test result, implementation log, and independent review"}</td></tr>`).join("")}</tbody></table>
 <h2>${isArabic ? "الخطر المتبقي" : "Residual risk"}</h2>
@@ -861,12 +908,12 @@ table{width:100%;border-collapse:collapse}td,th{border:1px solid #dfe5e2;padding
 <p class="sources">${sourceLinks.map(([name, url]) => `<a href="${url}" target="_blank">${escapeHtml(name)}</a>`).join("")}</p>
 <h2>${isArabic ? "الحدود والتوصية" : "Limitations and recommendation"}</h2>
 <p class="notice">${isArabic
-    ? "هذا التقرير هو تقييم أولي قائم على قواعد وتجميع ضوابط عامة. يجب مراجعة الملاءمة القانونية والتنظيمية من مختصين، والتحقق من النطاق والبيانات والمخرجات والتقنيات الفعلية قبل اتخاذ قرار تشغيلي أو امتثالي."
-    : "This is a preliminary rules-based assessment. Qualified reviewers must validate legal applicability, system scope, actual data flows, model behavior, and technical evidence before making an operational or compliance decision."}</p>
+    ? "تعتمد هذه الوثيقة على المعلومات المدخلة وإطار ضوابط مرجعي. يتعين على مالك النظام ومهندس الأمن وممثل الامتثال التحقق من النطاق والبيانات والتقنيات والملاحقة القانونية، وتوثيق الاختبارات والموافقات قبل قبول الخطر أو تشغيل المعالجة."
+    : "This record is based on supplied evidence and a reference control framework. The system owner, security engineer, and compliance reviewer must validate scope, data flows, technology architecture, applicable law, test evidence, and approvals before risk acceptance or production remediation."}</p>
 <h2>${isArabic ? "منهجية التقييم" : "Assessment methodology"}</h2>
 <p>${isArabic
-    ? "درجة المخاطر = الأثر × الاحتمالية، في نطاق 1–16. تظل المخرجات قابلة للتطبيق فقط بعد التحقق التقني وضبط مصادر الأدلة والمستويات القانونية ذات الصلة."
-    : "Risk score = impact × likelihood, on a 1–16 scale. Findings remain preliminary until technical testing validates the evidence and relevant legal or regulatory requirements are confirmed."}</p>
+    ? "درجة المخاطر = الأثر × الاحتمالية، في نطاق 1–16. تنقسم المعالجة إلى منع، كشف، احتواء، استعادة، ومراقبة مستمرة؛ ويكتمل الإغلاق باختبار السيطرة ومراجعة مستقلة وتسجيل الخطر المتبقي."
+    : "Risk score = impact × likelihood, on a 1–16 scale. Remediation is documented across prevent, detect, contain, recover, and continuously monitor; closure requires control testing, independent review, and residual-risk recording."}</p>
 </body></html>`;
 
   const blob = new Blob([reportHtml], { type: "text/html;charset=utf-8" });
