@@ -247,6 +247,22 @@ input:focus, select:focus, textarea:focus { border-color: #74a391; box-shadow: 0
   gap: 12px;
   padding: 14px 14px 10px;
 }
+.feed-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.feed-source-select {
+  max-width: 116px;
+  height: 34px;
+  margin: 0;
+  border: 1px solid #355548;
+  border-radius: 7px;
+  background: #193027;
+  color: #dce9e4;
+  padding: 0 7px;
+  font-size: 8px;
+}
 .threat-feed .section-label { color: #9fb6ad; margin-bottom: 3px; }
 .feed-source { margin: 0; color: #dce9e4; font-size: 10px; }
 .feed-refresh {

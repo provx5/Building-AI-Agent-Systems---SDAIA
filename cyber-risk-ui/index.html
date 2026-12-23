@@ -181,9 +181,16 @@
           <div class="feed-heading">
             <div>
               <p class="section-label" data-i18n="liveThreatFeed">LIVE THREAT FEED</p>
-              <p class="feed-source">CISA KEV · public catalog mirror</p>
+              <p class="feed-source" id="feedSourceLabel">CISA KEV · public catalog mirror</p>
             </div>
-            <button id="refreshThreatFeed" class="feed-refresh" type="button" aria-label="Refresh threat feed">↻</button>
+            <div class="feed-actions">
+              <select id="feedSource" class="feed-source-select" aria-label="Threat feed source">
+                <option value="kev">CISA KEV</option>
+                <option value="cisa">CISA Advisories</option>
+                <option value="thn">The Hacker News</option>
+              </select>
+              <button id="refreshThreatFeed" class="feed-refresh" type="button" aria-label="Refresh threat feed">↻</button>
+            </div>
           </div>
           <div class="feed-status" id="feedStatus">
             <span class="feed-live-dot"></span>
